@@ -16,6 +16,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Passport\Passport;
 use League\Flysystem\UnableToCheckFileExistence;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
@@ -35,6 +36,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Passport::authorizationView(fn (): string => 'mcp.authorize');
+        Passport::tokensCan([
+            'mcp:use' => 'Read Andixi Laptop article data through MCP.',
+        ]);
+
         RateLimiter::for('warranty-check', function (Request $request) {
             return Limit::perMinute(10)->by($request->ip());
         });
@@ -56,7 +62,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('mcp', function (Request $request) {
-            return Limit::perMinute(30)->by($request->ip().'|'.hash('sha256', (string) $request->bearerToken()));
+            return Limit::perMinute(60)->by($request->user('api')?->getAuthIdentifier() ?? $request->ip());
         });
 
         FileUpload::configureUsing(function (FileUpload $component): void {
