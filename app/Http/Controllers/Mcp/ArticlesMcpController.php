@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Mcp;
 
+use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Symfony\Component\Process\Process;
 
 final class ArticlesMcpController
 {
     public function __invoke(Request $request): JsonResponse
     {
-        $configuredToken = (string) config('services.mcp.articles_token', '');
+        $configuredToken = $this->configuredToken();
         $providedToken = (string) $request->bearerToken();
 
         if ($configuredToken === '' || ! hash_equals($configuredToken, $providedToken)) {
@@ -45,8 +47,8 @@ final class ArticlesMcpController
             base_path('mcp/articles-server.php'),
         ];
         $process = new Process($command, base_path(), [
-            'MCP_ARTICLES_WRITE_ENABLED' => (string) config('services.mcp.articles_write_enabled', 'false'),
-            'MCP_ARTICLES_ACTOR_ID' => (string) config('services.mcp.articles_actor_id', ''),
+            'MCP_ARTICLES_WRITE_ENABLED' => Setting::getValue('mcp_articles_write_enabled', false) ? 'true' : 'false',
+            'MCP_ARTICLES_ACTOR_ID' => (string) Setting::getValue('mcp_articles_actor_id', config('services.mcp.articles_actor_id', '')),
         ]);
         $process->setInput(json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES).PHP_EOL);
         $process->setTimeout(20);
@@ -74,6 +76,20 @@ final class ArticlesMcpController
         }
 
         return response()->json($response);
+    }
+
+    private function configuredToken(): string
+    {
+        $storedToken = Setting::getValue('mcp_articles_http_token');
+        if (filled($storedToken)) {
+            try {
+                return Crypt::decryptString((string) $storedToken);
+            } catch (\Throwable) {
+                report(new \RuntimeException('The stored MCP token could not be decrypted.'));
+            }
+        }
+
+        return (string) config('services.mcp.articles_token', '');
     }
 
     private function requestId(Request $request): int|string|null
