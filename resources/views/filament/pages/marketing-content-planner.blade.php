@@ -114,29 +114,29 @@
         </div>
 
         {{-- Filter & Search Bar --}}
-        <div class="grid grid-cols-1 gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-6 dark:border-gray-700 dark:bg-gray-900">
+        <div class="flex flex-wrap items-center gap-2.5 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">
             <input
                 type="search"
                 wire:model.live.debounce.300ms="search"
                 placeholder="Cari judul atau caption..."
-                class="rounded-lg border border-gray-300 px-3 py-2 text-xs dark:border-gray-700 dark:bg-gray-800"
+                class="min-w-[200px] flex-1 rounded-lg border border-gray-300 px-3 py-2 text-xs text-gray-900 placeholder:text-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
             />
 
-            <select wire:model.live="platformFilter" class="rounded-lg border border-gray-300 px-3 py-2 text-xs dark:border-gray-700 dark:bg-gray-800">
+            <select wire:model.live="platformFilter" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs text-gray-900 sm:w-auto sm:min-w-[140px] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
                 <option value="">Semua Platform</option>
                 @foreach ($this->availablePlatforms as $plat)
                     <option value="{{ $plat }}">{{ ucfirst($plat) }}</option>
                 @endforeach
             </select>
 
-            <select wire:model.live="categoryFilter" class="rounded-lg border border-gray-300 px-3 py-2 text-xs dark:border-gray-700 dark:bg-gray-800">
+            <select wire:model.live="categoryFilter" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs text-gray-900 sm:w-auto sm:min-w-[140px] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
                 <option value="">Semua Kategori</option>
                 @foreach ($this->availableCategories as $cat)
                     <option value="{{ $cat }}">{{ $cat }}</option>
                 @endforeach
             </select>
 
-            <select wire:model.live="statusFilter" class="rounded-lg border border-gray-300 px-3 py-2 text-xs dark:border-gray-700 dark:bg-gray-800">
+            <select wire:model.live="statusFilter" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs text-gray-900 sm:w-auto sm:min-w-[130px] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
                 <option value="">Semua Status</option>
                 <option value="idea">Ide</option>
                 <option value="draft">Draft</option>
@@ -148,24 +148,23 @@
                 type="date"
                 wire:model.live="dateFrom"
                 title="Dari tanggal"
-                class="rounded-lg border border-gray-300 px-3 py-2 text-xs dark:border-gray-700 dark:bg-gray-800"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs text-gray-900 sm:w-[140px] dark:border-gray-700 dark:bg-gray-800 dark:text-white"
             />
 
-            <div class="flex items-center gap-2">
-                <input
-                    type="date"
-                    wire:model.live="dateTo"
-                    title="Sampai tanggal"
-                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs dark:border-gray-700 dark:bg-gray-800"
-                />
-                <button
-                    type="button"
-                    wire:click="resetFilters"
-                    class="shrink-0 rounded-lg border border-gray-300 px-2.5 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
-                >
-                    Reset
-                </button>
-            </div>
+            <input
+                type="date"
+                wire:model.live="dateTo"
+                title="Sampai tanggal"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs text-gray-900 sm:w-[140px] dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            />
+
+            <button
+                type="button"
+                wire:click="resetFilters"
+                class="shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+            >
+                Reset
+            </button>
         </div>
 
         {{-- KANBAN VIEW --}}
@@ -205,19 +204,19 @@
                         :class="dragOverColumn === '{{ $colKey }}' ? 'ring-2 ring-primary-500 bg-primary-50/40' : 'bg-gray-50 dark:bg-gray-900/60'"
                         class="flex min-h-[480px] flex-col rounded-xl border border-gray-200 p-3 transition dark:border-gray-700"
                     >
-                        <div class="mb-3 flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="text-sm font-bold text-gray-900 dark:text-white">{{ $colMeta['label'] }}</span>
-                                <span class="rounded-full px-2 py-0.5 text-xs font-bold {{ $colMeta['badge'] }}">
+                        <div class="mb-3 flex items-center justify-between gap-2">
+                            <div class="flex min-w-0 items-center gap-2">
+                                <span class="truncate text-sm font-bold text-gray-900 dark:text-white">{{ $colMeta['label'] }}</span>
+                                <span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-bold {{ $colMeta['badge'] }}">
                                     {{ $colItems->count() }}
                                 </span>
                             </div>
                             <button
                                 type="button"
                                 wire:click="openCreateModal('{{ $colKey }}')"
-                                class="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+                                class="shrink-0 whitespace-nowrap rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
                             >
-                                + Tambah Konten
+                                + Tambah
                             </button>
                         </div>
 
@@ -297,11 +296,11 @@
                                         </div>
                                     @endif
 
-                                    <div class="mt-3 flex items-center justify-between border-t border-gray-100 pt-2 text-[11px] text-gray-500 dark:border-gray-700">
+                                    <div class="mt-3 flex items-center justify-between border-t border-gray-100 pt-2 text-[11px] text-gray-500 dark:border-gray-700 dark:text-gray-400">
                                         <span>
                                             {{ $dateDisplay ? $dateDisplay->format('d M H:i') : 'Belum dijadwal' }}
                                         </span>
-                                        <span class="inline-flex items-center gap-1 font-semibold {{ $pubStatusVal === 'failed' ? 'text-danger-600' : ($pubStatusVal === 'success' ? 'text-success-600' : 'text-gray-600') }}">
+                                        <span class="inline-flex items-center gap-1 font-semibold {{ $pubStatusVal === 'failed' ? 'text-danger-600 dark:text-danger-400' : ($pubStatusVal === 'success' ? 'text-success-600 dark:text-success-400' : 'text-gray-600 dark:text-gray-300') }}">
                                             <span>{{ $pubIcon }}</span>
                                             <span>{{ $item->publication_status->getLabel() }}</span>
                                         </span>
@@ -315,10 +314,10 @@
 
                                     <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <button type="button" wire:click="openDetailDrawer({{ $item->id }})" class="font-semibold text-primary-600 hover:underline">
+                                            <button type="button" wire:click="openDetailDrawer({{ $item->id }})" class="font-semibold text-primary-600 hover:underline dark:text-primary-400">
                                                 Detail
                                             </button>
-                                            <button type="button" wire:click="duplicateContent({{ $item->id }})" class="font-semibold text-gray-600 hover:underline">
+                                            <button type="button" wire:click="duplicateContent({{ $item->id }})" class="font-semibold text-gray-600 hover:underline dark:text-gray-300">
                                                 Duplikasi
                                             </button>
                                             @if ($colKey === 'idea')
@@ -344,10 +343,10 @@
 
                                         {{-- Mobile & Keyboard Reorder Controls --}}
                                         <div class="flex items-center gap-1">
-                                            <button type="button" wire:click="moveCardOrder({{ $item->id }}, -1)" title="Geser naik" class="rounded border border-gray-200 px-1.5 py-0.5 text-[10px] font-bold text-gray-500 hover:bg-gray-100">
+                                            <button type="button" wire:click="moveCardOrder({{ $item->id }}, -1)" title="Geser naik" class="rounded border border-gray-200 px-1.5 py-0.5 text-[10px] font-bold text-gray-500 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
                                                 ↑
                                             </button>
-                                            <button type="button" wire:click="moveCardOrder({{ $item->id }}, 1)" title="Geser turun" class="rounded border border-gray-200 px-1.5 py-0.5 text-[10px] font-bold text-gray-500 hover:bg-gray-100">
+                                            <button type="button" wire:click="moveCardOrder({{ $item->id }}, 1)" title="Geser turun" class="rounded border border-gray-200 px-1.5 py-0.5 text-[10px] font-bold text-gray-500 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
                                                 ↓
                                             </button>
                                         </div>
