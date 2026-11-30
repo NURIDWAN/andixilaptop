@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Throwable;
 
 class MarketingPublicationService
@@ -43,11 +44,11 @@ class MarketingPublicationService
                     'provider' => 'tebar',
                     'profile_id' => isset($item['profile_id']) ? (string) $item['profile_id'] : null,
                     'platform' => (string) ($item['platform'] ?? 'unknown'),
-                    'username' => isset($item['username']) ? (string) $item['username'] : null,
-                    'display_name' => isset($item['display_name']) ? (string) $item['display_name'] : null,
+                    'username' => isset($item['username']) ? Str::limit((string) $item['username'], 120, '') : null,
+                    'display_name' => isset($item['display_name']) ? Str::limit((string) $item['display_name'], 150, '') : null,
                     'avatar_url' => isset($item['avatar_url']) ? (string) $item['avatar_url'] : null,
                     'status' => (string) ($item['status'] ?? 'active'),
-                    'expired_reason' => isset($item['expired_reason']) ? (string) $item['expired_reason'] : null,
+                    'expired_reason' => isset($item['expired_reason']) ? Str::limit((string) $item['expired_reason'], 255, '') : null,
                     'expired_at' => filled($item['expired_at'] ?? null) ? Carbon::parse((string) $item['expired_at']) : null,
                     'token_expires_at' => filled($item['token_expires_at'] ?? null) ? Carbon::parse((string) $item['token_expires_at']) : null,
                     'permission_issues' => is_array($item['permission_issues'] ?? null) ? $item['permission_issues'] : null,

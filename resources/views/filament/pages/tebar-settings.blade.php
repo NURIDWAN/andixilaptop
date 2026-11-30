@@ -54,7 +54,7 @@
                                     <div class="truncate text-xs text-gray-500">
                                         {{ ucfirst($account->platform) }}
                                         @if ($account->username)
-                                            · @{{ $account->username }}
+                                            · {{ '@'.$account->username }}
                                         @endif
                                     </div>
                                 </div>
