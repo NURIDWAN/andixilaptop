@@ -30,7 +30,10 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->when(
+                self::hasViteEntry('resources/css/filament/admin/theme.css'),
+                fn (Panel $panel): Panel => $panel->viteTheme('resources/css/filament/admin/theme.css'),
+            )
             ->brandName(fn (): string => (string) Setting::getValue('store_name', 'Andixi Laptop'))
             ->brandLogo(fn (): ?string => self::assetUrl('brand_logo'))
             ->favicon(fn (): ?string => self::assetUrl('brand_favicon'))
@@ -73,5 +76,21 @@ class AdminPanelProvider extends PanelProvider
         $path = Setting::getValue($key);
 
         return filled($path) ? Storage::disk('public')->url($path) : null;
+    }
+
+    private static function hasViteEntry(string $entry): bool
+    {
+        if (is_file(public_path('hot'))) {
+            return true;
+        }
+
+        $manifestPath = public_path('build/manifest.json');
+        if (! is_file($manifestPath)) {
+            return false;
+        }
+
+        $manifest = json_decode((string) file_get_contents($manifestPath), true);
+
+        return is_array($manifest) && array_key_exists($entry, $manifest);
     }
 }
