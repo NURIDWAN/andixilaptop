@@ -25,7 +25,7 @@ class AccountController extends Controller
         $user = $request->user();
 
         $orders = $user->orders()
-            ->with(['items', 'latestPayment'])
+            ->withSum('items', 'quantity')
             ->latest()
             ->limit(10)
             ->get()
@@ -34,7 +34,7 @@ class AccountController extends Controller
                 'status' => $o->status->value,
                 'status_label' => $o->status->getLabel(),
                 'grand_total' => $o->grand_total,
-                'items_count' => $o->items->sum('quantity'),
+                'items_count' => (int) $o->items_sum_quantity,
                 'created_at' => $o->created_at?->translatedFormat('d M Y H:i'),
             ]);
 

@@ -16,7 +16,15 @@ class StorefrontProductResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $imageUrls = $this->getMedia('images')->map(fn ($media): string => $media->getUrl())->values()->all();
+        $media = $this->relationLoaded('media')
+                    ? $this->media
+                    : collect();
+        $imageUrls = $media
+            ->filter(fn ($item): bool => in_array($item->collection_name, ['main_image', 'gallery'], true))
+            ->sortBy(fn ($item): int => $item->collection_name === 'main_image' ? 0 : 1)
+            ->map(fn ($item): string => $item->getUrl())
+            ->values()
+            ->all();
         $variants = $this->relationLoaded('variants')
             ? $this->variants->where('is_active', true)->values()
             : collect();

@@ -175,7 +175,7 @@ class OrderController extends Controller
         $contact = trim((string) $validated['contact']);
 
         $order = Order::query()
-            ->with(['items.warranty', 'shipment', 'latestPayment', 'statusHistories', 'user'])
+            ->with(['items.warranty', 'items.review', 'shipment', 'latestPayment', 'statusHistories', 'user'])
             ->where('order_number', $orderNumber)
             ->first();
 
