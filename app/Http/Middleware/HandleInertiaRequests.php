@@ -94,6 +94,7 @@ class HandleInertiaRequests extends Middleware
             'store' => [
                 'name' => (string) Setting::getValue('store_name', 'Andixi Laptop'),
                 'logo_url' => PublicContentService::resolveAssetUrl((string) Setting::getValue('brand_logo', ''), '') ?: null,
+                'favicon_url' => PublicContentService::resolveAssetUrl((string) Setting::getValue('brand_favicon', ''), '') ?: null,
                 'tagline' => (string) Setting::getValue('store_tagline', 'Service & Grade A+ Store'),
                 'phone' => (string) Setting::getValue('store_phone', '0812-8021-5558'),
                 'whatsapp' => (string) Setting::getValue('store_whatsapp', '6281280215558'),
