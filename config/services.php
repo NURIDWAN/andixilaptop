@@ -81,4 +81,12 @@ return [
         'secret_key' => env('TURNSTILE_SECRET_KEY'),
     ],
 
+    'tebar' => [
+        'api_key' => env('TEBAR_API_KEY'),
+        'base_url' => rtrim((string) env('TEBAR_BASE_URL', 'https://api.tebar.app/v1'), '/'),
+        'profile_id' => env('TEBAR_PROFILE_ID'),
+        'webhook_secret' => env('TEBAR_WEBHOOK_SECRET'),
+        'timeout' => 20,
+    ],
+
 ];

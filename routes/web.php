@@ -13,6 +13,7 @@ use App\Http\Controllers\Storefront\SitemapController;
 use App\Http\Controllers\Storefront\WarrantyController;
 use App\Http\Controllers\Webhooks\MidtransWebhookController;
 use App\Http\Controllers\Webhooks\QrislyWebhookController;
+use App\Http\Controllers\Webhooks\TebarWebhookController;
 use Illuminate\Support\Facades\Route;
 
 // Company Profile & Static Pages
@@ -106,3 +107,4 @@ Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 Route::post('/webhooks/midtrans', MidtransWebhookController::class)->name('webhooks.midtrans');
 Route::post('/webhooks/qrisly', QrislyWebhookController::class)->name('webhooks.qrisly');
+Route::post('/webhooks/tebar', TebarWebhookController::class)->name('webhooks.tebar');

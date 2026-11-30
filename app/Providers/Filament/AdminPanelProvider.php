@@ -30,6 +30,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->viteTheme('resources/css/filament/admin/theme.css')
             ->brandName(fn (): string => (string) Setting::getValue('store_name', 'Andixi Laptop'))
             ->brandLogo(fn (): ?string => self::assetUrl('brand_logo'))
             ->favicon(fn (): ?string => self::assetUrl('brand_favicon'))
