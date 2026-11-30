@@ -55,6 +55,10 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($request->ip());
         });
 
+        RateLimiter::for('mcp', function (Request $request) {
+            return Limit::perMinute(30)->by($request->ip().'|'.hash('sha256', (string) $request->bearerToken()));
+        });
+
         FileUpload::configureUsing(function (FileUpload $component): void {
             $component->saveUploadedFileUsing(static function (BaseFileUpload $component, TemporaryUploadedFile $file): ?string {
                 try {

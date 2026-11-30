@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Mcp\ArticlesMcpController;
 use App\Http\Controllers\Storefront\AccountController;
 use App\Http\Controllers\Storefront\AuthController;
 use App\Http\Controllers\Storefront\BlogController;
@@ -39,6 +40,11 @@ Route::post('/bandingkan/toggle', [CatalogController::class, 'toggleCompare'])->
 Route::get('/api/search-suggestions', [CatalogController::class, 'suggestions'])
     ->middleware('throttle:search')
     ->name('api.search-suggestions');
+
+// MCP article management (Bearer token required by the controller)
+Route::match(['GET', 'POST'], '/mcp', ArticlesMcpController::class)
+    ->middleware('throttle:mcp')
+    ->name('mcp.articles');
 
 // Blog / Articles
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');

@@ -15,7 +15,9 @@ The server uses the application's Laravel models, so model casts, excerpts, read
 
 ## Configure an MCP client
 
-Point your MCP client to this command:
+### Local stdio client
+
+Point your local MCP client to this command:
 
 ```json
 {
@@ -31,6 +33,31 @@ Point your MCP client to this command:
   }
 }
 ```
+
+### Claude Web / HTTP connector
+
+The Laravel HTTP adapter is available at `/mcp` and requires a Bearer token. Configure these values in the server environment (never commit them):
+
+```dotenv
+MCP_ARTICLES_HTTP_TOKEN=<long-random-token>
+MCP_ARTICLES_WRITE_ENABLED=false
+MCP_ARTICLES_ACTOR_ID=
+```
+
+Then configure Claude's custom connector with:
+
+```text
+https://andixilaptop.com/mcp
+```
+
+The connector must send:
+
+```text
+Authorization: Bearer <the-same-token>
+Content-Type: application/json
+```
+
+The endpoint is rate-limited and returns `401` until `MCP_ARTICLES_HTTP_TOKEN` is configured. Keep writes disabled until the endpoint has been tested; enabling writes also requires an authorized `MCP_ARTICLES_ACTOR_ID`.
 
 ## Security
 
