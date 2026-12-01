@@ -94,7 +94,10 @@ class HomeController extends Controller
             'featuredProducts' => StorefrontProductResource::collection($featuredProducts)->resolve($request),
             'categories' => $categories,
             'testimonials' => $testimonials,
-
+            'googleReviewsSummary' => [
+                'rating' => $googleReviews['rating'],
+                'user_rating_count' => $googleReviews['user_rating_count'],
+            ],
             'heroBanner' => $heroBanner,
             'ctaBanner' => $ctaBanner,
             'featuredServices' => $featuredServices,

@@ -69,9 +69,17 @@ interface HomeCmsData {
     location_title: string;
 }
 
+
+interface GoogleReviewsSummary {
+    rating: number | null;
+    user_rating_count: number;
+}
+
 interface HomeProps {
     featuredProducts: ProductData[];
     testimonials: TestimonialItem[];
+    googleReviewsSummary: GoogleReviewsSummary;
+
     latestPosts: PostData[];
     heroBanner?: BannerData | null;
     ctaBanner?: BannerData | null;
@@ -90,6 +98,8 @@ const HIGHLIGHT_ICONS = {
 export default function Home({
     featuredProducts,
     testimonials,
+    googleReviewsSummary,
+
     latestPosts,
     heroBanner,
     ctaBanner,
@@ -396,7 +406,9 @@ export default function Home({
                             <div>
                                 <h3 className="text-lg font-bold text-[#19222A]">{cms.reviews_title}</h3>
                                 <p className="mt-0.5 text-xs font-semibold text-[#006DEA]">
-                                    {cms.reviews_subtitle}
+                                    {googleReviewsSummary.rating !== null
+                                                                        ? `${googleReviewsSummary.rating.toFixed(1)}★ · ${googleReviewsSummary.user_rating_count.toLocaleString('id-ID')} ulasan Google`
+                                                                        : cms.reviews_subtitle}
                                 </p>
                             </div>
                             <Link
@@ -584,9 +596,14 @@ export default function Home({
                     <div className="overflow-hidden rounded-2xl border border-[#E3E8EE] bg-[#EEF2F6] lg:col-span-7">
                         <iframe
                             title={`Peta Lokasi ${store.name}`}
-                            src={`https://maps.google.com/maps?q=${store.latitude},${store.longitude}&z=15&output=embed`}
+                            src={
+                                store.maps_embed_url ||
+                                `https://maps.google.com/maps?q=${store.latitude},${store.longitude}&z=15&output=embed`
+                            }
                             className="h-72 w-full border-0 lg:h-full"
                             loading="lazy"
+                            allowFullScreen
+                            referrerPolicy="no-referrer-when-downgrade"
                         />
                     </div>
                 </div>
