@@ -10,6 +10,7 @@ use App\Mcp\Tools\ListArticles;
 use App\Mcp\Tools\ListArticlesMissingImages;
 use App\Mcp\Tools\PreviewArticleImage;
 use App\Mcp\Tools\RemoveArticleFeaturedImage;
+use App\Mcp\Tools\ScheduleArticle;
 use App\Mcp\Tools\SetArticleFeaturedImage;
 use App\Mcp\Tools\UpdateArticle;
 use Laravel\Mcp\Server;
@@ -19,7 +20,7 @@ use Laravel\Mcp\Server\Attributes\Version;
 
 #[Name('Andixi Laptop Articles')]
 #[Version('1.0.0')]
-#[Instructions('Use read tools to inspect articles and write tools to create or update content. Create always saves a draft. Update cannot publish or schedule; publication remains an admin action. Never claim an article was published.') ]
+#[Instructions('Use read tools to inspect articles and write tools to create, update, and schedule content. Create always saves a draft. Scheduling requires explicit confirmation and authorized publisher access. Never claim an article was published before the scheduler runs.') ]
 class AppServer extends Server
 {
     protected array $tools = [
@@ -31,6 +32,7 @@ class AppServer extends Server
         UpdateArticle::class,
         SetArticleFeaturedImage::class,
         RemoveArticleFeaturedImage::class,
+        ScheduleArticle::class,
     ];
 
     protected array $resources = [];
