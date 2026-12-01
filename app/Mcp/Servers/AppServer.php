@@ -8,8 +8,10 @@ use App\Mcp\Tools\CreateArticle;
 use App\Mcp\Tools\GetArticle;
 use App\Mcp\Tools\ListArticles;
 use App\Mcp\Tools\ListArticlesMissingImages;
+use App\Mcp\Tools\PreviewArticleImage;
+use App\Mcp\Tools\RemoveArticleFeaturedImage;
+use App\Mcp\Tools\SetArticleFeaturedImage;
 use App\Mcp\Tools\UpdateArticle;
-use App\Mcp\Tools\UploadArticleImage;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -24,9 +26,11 @@ class AppServer extends Server
         ListArticles::class,
         GetArticle::class,
         ListArticlesMissingImages::class,
+        PreviewArticleImage::class,
         CreateArticle::class,
         UpdateArticle::class,
-        UploadArticleImage::class,
+        SetArticleFeaturedImage::class,
+        RemoveArticleFeaturedImage::class,
     ];
 
     protected array $resources = [];
