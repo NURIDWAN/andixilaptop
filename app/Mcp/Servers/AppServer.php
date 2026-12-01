@@ -7,7 +7,9 @@ namespace App\Mcp\Servers;
 use App\Mcp\Tools\CreateArticle;
 use App\Mcp\Tools\GetArticle;
 use App\Mcp\Tools\ListArticles;
+use App\Mcp\Tools\ListArticlesMissingImages;
 use App\Mcp\Tools\UpdateArticle;
+use App\Mcp\Tools\UploadArticleImage;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -21,8 +23,10 @@ class AppServer extends Server
     protected array $tools = [
         ListArticles::class,
         GetArticle::class,
+        ListArticlesMissingImages::class,
         CreateArticle::class,
         UpdateArticle::class,
+        UploadArticleImage::class,
     ];
 
     protected array $resources = [];
