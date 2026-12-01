@@ -11,17 +11,16 @@ use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Post;
 use App\Models\Product;
-use App\Models\Review;
 use App\Models\Service;
-use App\Models\Testimonial;
 use App\Services\Content\PublicContentService;
+use App\Services\GooglePlacesService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class HomeController extends Controller
 {
-    public function __invoke(Request $request, PublicContentService $contentService): Response
+    public function __invoke(Request $request, PublicContentService $contentService, GooglePlacesService $googlePlacesService): Response
     {
         $featuredProducts = Product::query()
             ->with(['brand', 'category', 'spec', 'variants', 'units', 'reviews', 'media'])
@@ -37,44 +36,8 @@ class HomeController extends Controller
             ->limit(8)
             ->get(['id', 'name', 'slug', 'description']);
 
-        $approvedReviews = Review::query()
-            ->with(['user:id,name', 'product:id,name'])
-            ->where('is_approved', true)
-            ->latest('approved_at')
-            ->limit(4)
-            ->get()
-            ->map(static fn (Review $review): array => [
-                'id' => 'review-'.$review->id,
-                'customer_name' => $review->user?->name ?? 'Pelanggan',
-                'customer_role' => 'Pembeli Terverifikasi',
-                'product_bought' => $review->product?->name,
-                'rating' => $review->rating,
-                'content' => $review->body,
-                'sort_at' => $review->approved_at?->timestamp ?? $review->created_at?->timestamp ?? 0,
-            ]);
-
-        $publishedTestimonials = Testimonial::query()
-            ->where('is_published', true)
-            ->orderByDesc('is_featured')
-            ->latest()
-            ->limit(4)
-            ->get(['id', 'customer_name', 'customer_role', 'product_bought', 'rating', 'content', 'created_at'])
-            ->map(static fn (Testimonial $t): array => [
-                'id' => 'testimonial-'.$t->id,
-                'customer_name' => $t->customer_name,
-                'customer_role' => $t->customer_role,
-                'product_bought' => $t->product_bought,
-                'rating' => $t->rating,
-                'content' => $t->content,
-                'sort_at' => $t->created_at?->timestamp ?? 0,
-            ]);
-
-        $testimonials = $approvedReviews
-            ->concat($publishedTestimonials)
-            ->sortByDesc('sort_at')
-            ->take(4)
-            ->values()
-            ->all();
+        $googleReviews = $googlePlacesService->getPlaceReviews((string) config('services.google_places.place_id'));
+        $testimonials = $googleReviews['reviews'];
 
         $activeBanners = Banner::query()
             ->with('media')
@@ -131,6 +94,7 @@ class HomeController extends Controller
             'featuredProducts' => StorefrontProductResource::collection($featuredProducts)->resolve($request),
             'categories' => $categories,
             'testimonials' => $testimonials,
+
             'heroBanner' => $heroBanner,
             'ctaBanner' => $ctaBanner,
             'featuredServices' => $featuredServices,
