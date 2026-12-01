@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Servers;
 
+use App\Mcp\Resources\ArticleImageUploadApp;
 use App\Mcp\Tools\CreateArticle;
 use App\Mcp\Tools\GetArticle;
 use App\Mcp\Tools\ListArticles;
@@ -37,7 +38,9 @@ class AppServer extends Server
         ScheduleArticle::class,
     ];
 
-    protected array $resources = [];
+    protected array $resources = [
+        ArticleImageUploadApp::class,
+    ];
 
     protected array $prompts = [];
 }
