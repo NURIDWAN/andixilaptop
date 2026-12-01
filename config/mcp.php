@@ -18,6 +18,8 @@ return [
     'redirect_domains' => [
         'https://claude.ai',
         'https://claude.com',
+        'https://chatgpt.com',
+        'https://chat.openai.com',
     ],
 
     /*
