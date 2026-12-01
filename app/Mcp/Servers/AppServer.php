@@ -13,6 +13,7 @@ use App\Mcp\Tools\RemoveArticleFeaturedImage;
 use App\Mcp\Tools\ScheduleArticle;
 use App\Mcp\Tools\SetArticleFeaturedImage;
 use App\Mcp\Tools\UpdateArticle;
+use App\Mcp\Tools\UploadArticleImage;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -31,6 +32,7 @@ class AppServer extends Server
         CreateArticle::class,
         UpdateArticle::class,
         SetArticleFeaturedImage::class,
+        UploadArticleImage::class,
         RemoveArticleFeaturedImage::class,
         ScheduleArticle::class,
     ];

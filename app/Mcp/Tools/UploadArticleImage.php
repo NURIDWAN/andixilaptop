@@ -15,7 +15,7 @@ use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
 
-#[Description('Downloads one permitted direct image URL and attaches it as an article featured image. Pinterest page URLs are not accepted. The article is never published by this tool.')]
+#[Description('Downloads one permitted direct image URL and attaches or replaces an article featured image. Run preview_article_image first, then use confirmed=true only after the user explicitly confirms the image replacement. Pinterest page URLs are not accepted. The article is never published by this tool.')]
 class UploadArticleImage extends Tool
 {
     public function handle(Request $request): Response
@@ -26,6 +26,7 @@ class UploadArticleImage extends Tool
                 'slug' => ['nullable', 'string', 'max:255', 'required_without:id'],
                 'image_url' => ['required', 'url', 'starts_with:https://'],
                 'alt_text' => ['nullable', 'string', 'max:255'],
+                'confirmed' => ['required', 'accepted'],
             ]);
 
             $post = isset($validated['id'])
@@ -48,17 +49,22 @@ class UploadArticleImage extends Tool
                 return Response::text('Unable to download the image URL.');
             }
 
-            $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($response->body());
+            $body = $response->body();
+            $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($body);
             $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-            if (! isset($allowed[$mime]) || strlen($response->body()) > 5 * 1024 * 1024) {
-                return Response::text('Only JPEG, PNG, or WebP images up to 5 MB are accepted.');
+            $dimensions = @getimagesizefromstring($body);
+            if (! isset($allowed[$mime]) || strlen($body) > 5 * 1024 * 1024 || $dimensions === false) {
+                return Response::text('Only valid JPEG, PNG, or WebP images up to 5 MB are accepted.');
             }
 
-            $post->addMediaFromString($response->body())
+            $post->clearMediaCollection('featured_image');
+            $post->addMediaFromString($body)
                 ->usingFileName('article-'.$post->id.'-'.uniqid().'.'.$allowed[$mime])
                 ->withCustomProperties([
                     'source_url' => $validated['image_url'],
                     'alt_text' => $validated['alt_text'] ?? $post->title,
+                    'width' => $dimensions[0],
+                    'height' => $dimensions[1],
                 ])
                 ->toMediaCollection('featured_image');
 
@@ -82,6 +88,7 @@ class UploadArticleImage extends Tool
             'slug' => $schema->string()->description('Article slug.'),
             'image_url' => $schema->string()->description('HTTPS direct image URL, not a Pinterest page URL.'),
             'alt_text' => $schema->string()->description('Optional accessible alt text.'),
+            'confirmed' => $schema->boolean()->description('Must be true after explicit user confirmation to attach or replace the image.'),
         ];
     }
 }
