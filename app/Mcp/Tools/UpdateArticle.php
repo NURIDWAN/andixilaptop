@@ -33,6 +33,10 @@ class UpdateArticle extends Tool
                 'canonical_url' => ['nullable', 'url', 'max:2048'],
                 'noindex' => ['nullable', 'boolean'],
                 'allow_comments' => ['nullable', 'boolean'],
+                'category_ids' => ['nullable', 'array'],
+                'category_ids.*' => ['integer', 'distinct', 'exists:post_categories,id'],
+                'tag_ids' => ['nullable', 'array'],
+                'tag_ids.*' => ['integer', 'distinct', 'exists:post_tags,id'],
             ]);
 
             $query = Post::query();
@@ -59,6 +63,13 @@ class UpdateArticle extends Tool
             }
 
             $post->update($updates);
+
+            if (array_key_exists('category_ids', $validated)) {
+                $post->categories()->sync($validated['category_ids']);
+            }
+            if (array_key_exists('tag_ids', $validated)) {
+                $post->tags()->sync($validated['tag_ids']);
+            }
 
             return Response::text(json_encode([
                 'message' => 'Article updated.',
@@ -88,6 +99,8 @@ class UpdateArticle extends Tool
             'canonical_url' => $schema->string()->description('Optional canonical URL.'),
             'noindex' => $schema->boolean()->description('Whether search engines should not index the article.'),
             'allow_comments' => $schema->boolean()->description('Whether comments are allowed.'),
+            'category_ids' => $schema->array()->items($schema->integer())->description('Optional replacement category IDs. Read them first.'),
+            'tag_ids' => $schema->array()->items($schema->integer())->description('Optional replacement tag IDs. Read them first.'),
         ];
     }
 }

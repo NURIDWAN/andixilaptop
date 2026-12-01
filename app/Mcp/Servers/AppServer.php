@@ -6,8 +6,10 @@ namespace App\Mcp\Servers;
 
 use App\Mcp\Tools\CreateArticle;
 use App\Mcp\Tools\GetArticle;
+use App\Mcp\Tools\ListArticleCategories;
 use App\Mcp\Tools\ListArticles;
 use App\Mcp\Tools\ListArticlesMissingImages;
+use App\Mcp\Tools\ListArticleTags;
 use App\Mcp\Tools\PreviewArticleImage;
 use App\Mcp\Tools\RemoveArticleFeaturedImage;
 use App\Mcp\Tools\ScheduleArticle;
@@ -26,6 +28,8 @@ class AppServer extends Server
 {
     protected array $tools = [
         ListArticles::class,
+        ListArticleCategories::class,
+        ListArticleTags::class,
         GetArticle::class,
         ListArticlesMissingImages::class,
         PreviewArticleImage::class,

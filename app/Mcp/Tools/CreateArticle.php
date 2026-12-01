@@ -31,6 +31,10 @@ class CreateArticle extends Tool
                 'canonical_url' => ['nullable', 'url', 'max:2048'],
                 'noindex' => ['nullable', 'boolean'],
                 'allow_comments' => ['nullable', 'boolean'],
+                'category_ids' => ['nullable', 'array'],
+                'category_ids.*' => ['integer', 'distinct', 'exists:post_categories,id'],
+                'tag_ids' => ['nullable', 'array'],
+                'tag_ids.*' => ['integer', 'distinct', 'exists:post_tags,id'],
             ]);
 
             $user = auth('api')->user() ?? auth()->user();
@@ -52,6 +56,13 @@ class CreateArticle extends Tool
                 'allow_comments' => $validated['allow_comments'] ?? false,
                 'published_at' => null,
             ]);
+
+            if (array_key_exists('category_ids', $validated)) {
+                $post->categories()->sync($validated['category_ids']);
+            }
+            if (array_key_exists('tag_ids', $validated)) {
+                $post->tags()->sync($validated['tag_ids']);
+            }
 
             return Response::text(json_encode([
                 'message' => 'Article draft created.',
@@ -78,6 +89,8 @@ class CreateArticle extends Tool
             'canonical_url' => $schema->string()->description('Optional canonical URL.'),
             'noindex' => $schema->boolean()->description('Whether search engines should not index this draft.'),
             'allow_comments' => $schema->boolean()->description('Whether comments are allowed.'),
+            'category_ids' => $schema->array()->items($schema->integer())->description('Optional category IDs. Read them with list_article_categories first.'),
+            'tag_ids' => $schema->array()->items($schema->integer())->description('Optional tag IDs. Read them with list_article_tags first.'),
         ];
     }
 }
