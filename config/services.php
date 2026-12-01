@@ -93,6 +93,8 @@ return [
         'articles_token' => env('MCP_ARTICLES_HTTP_TOKEN'),
         'articles_write_enabled' => env('MCP_ARTICLES_WRITE_ENABLED', 'false'),
         'articles_actor_id' => env('MCP_ARTICLES_ACTOR_ID'),
+        'hostinger_token' => env('MCP_HOSTINGER_TOKEN'),
+        'hostinger_actor_id' => env('MCP_HOSTINGER_ACTOR_ID'),
     ],
 
 ];
