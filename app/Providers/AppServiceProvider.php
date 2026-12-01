@@ -36,12 +36,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Passport::authorizationView(fn ($request, $authRequest) => view('mcp.authorize', [
-            'client' => $authRequest->getClient(),
-            'user' => $request->user(),
-            'scopes' => $authRequest->getScopes(),
-            'authToken' => $authRequest->getAuthToken(),
-        ]));
+        Passport::authorizationView(fn (array $parameters) => view('mcp.authorize', $parameters));
         Passport::tokensCan([
             'mcp:use' => 'Read Andixi Laptop article data through MCP.',
         ]);
