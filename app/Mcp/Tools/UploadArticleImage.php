@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Mcp\Resources\ArticleImageUploadApp;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -14,10 +13,8 @@ use Illuminate\Support\Facades\Http;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
-use Laravel\Mcp\Server\Attributes\RendersApp;
 use Laravel\Mcp\Server\Tool;
 
-#[RendersApp(resource: ArticleImageUploadApp::class)]
 #[Description('Previews or attaches an article featured image. ChatGPT can provide a file directly; JPG, JPEG, PNG, and WebP up to 5 MB are accepted. Run preview_article_image first, then use confirmed=true only after explicit user confirmation. The article is never published by this tool.')]
 class UploadArticleImage extends Tool
 {
