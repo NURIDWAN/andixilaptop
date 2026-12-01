@@ -35,7 +35,28 @@
                     <p class="mt-1 text-sm text-gray-500">Registration URL (DCR)</p>
                 </div>
             </div>
-            <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">Di Claude atau ChatGPT, pilih autentikasi OAuth dan gunakan Server URL. Jangan membuat redirect URL sendiri; klien akan mengirim redirect URI dan PKCE secara otomatis.</p>
+            <div class="mt-5 flex flex-wrap gap-3">
+                <x-filament::button
+                    tag="a"
+                    href="https://claude.ai/settings/connectors"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    icon="heroicon-m-arrow-top-right-on-square"
+                >
+                    Hubungkan ke Claude
+                </x-filament::button>
+                <x-filament::button
+                    tag="a"
+                    href="https://chatgpt.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    color="gray"
+                    icon="heroicon-m-arrow-top-right-on-square"
+                >
+                    Hubungkan ke ChatGPT
+                </x-filament::button>
+            </div>
+            <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">Tombol membuka halaman konektor resmi. Di sana gunakan Server URL di atas, pilih OAuth, lalu izinkan akses saat diminta. Redirect OAuth, state, dan PKCE dibuat otomatis oleh platform.</p>
         </x-filament::section>
 
         <div class="mt-6 flex justify-end">
