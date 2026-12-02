@@ -109,6 +109,7 @@ class PublicContentService
             ],
             'cms_home_reviews_title' => ['string', 'Ulasan Pelanggan', 'Judul blok ulasan di beranda'],
             'cms_home_reviews_subtitle' => ['string', '4.9★ · Testimoni Pelanggan Terverifikasi', 'Subjudul blok ulasan di beranda'],
+            'cms_home_trustindex_id' => ['string', '5de8d5d862379520e3564c4d6b1', 'ID/Index widget Trustindex untuk ulasan di beranda'],
             'cms_home_location_badge' => ['string', 'Lokasi & Peta Workshop', 'Badge blok lokasi di beranda'],
             'cms_home_location_title' => ['string', 'Kunjungi Workshop Kami', 'Judul blok lokasi di beranda'],
 
@@ -288,6 +289,7 @@ class PublicContentService
             'vision_items' => $this->normalizeTextList($this->get('cms_home_vision_items'), 'text'),
             'reviews_title' => $this->get('cms_home_reviews_title'),
             'reviews_subtitle' => $this->get('cms_home_reviews_subtitle'),
+            'trustindex_widget_id' => $this->normalizeTrustindexId((string) $this->get('cms_home_trustindex_id')),
             'location_badge' => $this->get('cms_home_location_badge'),
             'location_title' => $this->get('cms_home_location_title'),
         ];
@@ -308,6 +310,7 @@ class PublicContentService
             'vision_items' => $this->normalizeTextList($this->get('cms_about_vision_items'), 'text'),
             'highlights' => $this->get('cms_about_highlights'),
             'legal_title' => $this->get('cms_about_legal_title'),
+            'trustindex_widget_id' => $this->normalizeTrustindexId((string) $this->get('cms_home_trustindex_id')),
         ];
     }
 
@@ -410,5 +413,23 @@ class PublicContentService
         }
 
         return $result;
+    }
+
+    private function normalizeTrustindexId(string $value): string
+    {
+        $trimmed = trim($value);
+        if ($trimmed === '') {
+            return '';
+        }
+
+        if (preg_match('/cdn\.trustindex\.io\/loader\.js\?([a-zA-Z0-9_-]+)/', $trimmed, $matches) === 1) {
+            return $matches[1];
+        }
+
+        if (preg_match('/^[a-zA-Z0-9_-]+$/', $trimmed) === 1) {
+            return $trimmed;
+        }
+
+        return '';
     }
 }

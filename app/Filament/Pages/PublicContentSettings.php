@@ -178,6 +178,11 @@ class PublicContentSettings extends Page implements HasSchemas
                                             ->columnSpanFull(),
                                         TextInput::make('cms_home_reviews_title')->label('Judul Blok Ulasan')->required(),
                                         TextInput::make('cms_home_reviews_subtitle')->label('Subjudul Blok Ulasan')->required(),
+                                        TextInput::make('cms_home_trustindex_id')
+                                            ->label('ID / Script Widget Trustindex')
+                                            ->placeholder('5de8d5d862379520e3564c4d6b1')
+                                            ->helperText('Masukkan ID widget Trustindex (mis. 5de8d5d862379520e3564c4d6b1) atau tempel URL/tag script Trustindex. Kosongkan untuk menyembunyikan widget.')
+                                            ->columnSpanFull(),
                                         TextInput::make('cms_home_location_badge')->label('Badge Lokasi')->required(),
                                         TextInput::make('cms_home_location_title')->label('Judul Lokasi')->required(),
                                     ]),
