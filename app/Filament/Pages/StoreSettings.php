@@ -62,8 +62,7 @@ class StoreSettings extends Page implements HasSchemas
             'store_email' => Setting::getValue('store_email', ''),
             'store_address' => Setting::getValue('store_address', ''),
             'store_opening_hours' => Setting::getValue('store_opening_hours', ''),
-            'store_latitude' => Setting::getValue('store_latitude', '-6.3686'),
-            'store_longitude' => Setting::getValue('store_longitude', '106.8330'),
+            'store_maps_embed_url' => Setting::getValue('store_maps_embed_url', ''),
             'store_announcement' => Setting::getValue('store_announcement', 'Garansi Unit Grade A+ & Resmi · Bisa Ambil di Workshop atau Kirim Seluruh Indonesia'),
             'store_footer_description' => Setting::getValue('store_footer_description', ''),
             'social_instagram' => Setting::getValue('social_instagram', ''),
@@ -137,8 +136,12 @@ class StoreSettings extends Page implements HasSchemas
                         TextInput::make('store_email')->label('Email Toko')->email()->required(),
                         TextInput::make('store_opening_hours')->label('Jam Operasional'),
                         TextInput::make('store_address')->label('Alamat Fisik')->columnSpanFull(),
-                        TextInput::make('store_latitude')->label('Latitude Peta')->placeholder('-6.3686'),
-                        TextInput::make('store_longitude')->label('Longitude Peta')->placeholder('106.8330'),
+                        TextInput::make('store_maps_embed_url')
+                            ->label('Google Maps Embed URL')
+                            ->placeholder('https://www.google.com/maps/embed?pb=...')
+                            ->helperText('Tempel URL embed Google Maps atau kode <iframe> dari Google Maps. Sistem akan mengambil URL src secara otomatis.')
+                            ->url()
+                            ->columnSpanFull(),
                         TextInput::make('store_announcement')->label('Teks Pengumuman Utility Bar Toko')->columnSpanFull(),
                         Textarea::make('store_footer_description')->label('Deskripsi Singkat Footer')->rows(2)->columnSpanFull(),
                         TextInput::make('social_instagram')->label('URL Instagram')->url(),
@@ -267,6 +270,15 @@ class StoreSettings extends Page implements HasSchemas
         $state = $this->form->getState();
         $previousQrisImage = (string) Setting::getValue('qrisly_static_qris_image', '');
 
+        if (! empty($state['store_maps_embed_url']) && is_string($state['store_maps_embed_url'])) {
+            $rawEmbed = trim($state['store_maps_embed_url']);
+            if (preg_match('/src=["\']([^"\']+)["\']/i', $rawEmbed, $matches) === 1) {
+                $state['store_maps_embed_url'] = trim($matches[1]);
+            } else {
+                $state['store_maps_embed_url'] = $rawEmbed;
+            }
+        }
+
         $mapping = [
             'store_name' => ['store', 'string'],
             'brand_logo' => ['branding', 'string'],
@@ -277,8 +289,7 @@ class StoreSettings extends Page implements HasSchemas
             'store_email' => ['store', 'string'],
             'store_opening_hours' => ['store', 'string'],
             'store_address' => ['store', 'string'],
-            'store_latitude' => ['store', 'string'],
-            'store_longitude' => ['store', 'string'],
+            'store_maps_embed_url' => ['store', 'string'],
             'store_announcement' => ['store', 'string'],
             'store_footer_description' => ['store', 'string'],
             'social_instagram' => ['store', 'string'],
