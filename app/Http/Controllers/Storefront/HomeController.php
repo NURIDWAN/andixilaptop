@@ -13,15 +13,18 @@ use App\Models\Post;
 use App\Models\Product;
 use App\Models\Service;
 use App\Services\Content\PublicContentService;
-use App\Services\GooglePlacesService;
+use App\Services\Content\SeoMetadataService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class HomeController extends Controller
 {
-    public function __invoke(Request $request, PublicContentService $contentService, GooglePlacesService $googlePlacesService): Response
-    {
+    public function __invoke(
+        Request $request,
+        PublicContentService $contentService,
+        SeoMetadataService $seoMetadata,
+    ): Response {
         $featuredProducts = Product::query()
             ->with(['brand', 'category', 'spec', 'variants', 'units', 'reviews', 'media'])
             ->where('status', ProductStatus::Published->value)
@@ -35,9 +38,6 @@ class HomeController extends Controller
             ->orderBy('sort_order')
             ->limit(8)
             ->get(['id', 'name', 'slug', 'description']);
-
-        $googleReviews = $googlePlacesService->getPlaceReviews((string) config('services.google_places.place_id'));
-        $testimonials = $googleReviews['reviews'];
 
         $activeBanners = Banner::query()
             ->with('media')
@@ -90,19 +90,24 @@ class HomeController extends Controller
             ->limit(3)
             ->get();
 
+        $homeCms = $contentService->home();
+        $homeDescription = (string) ($heroBanner['subtitle'] ?? 'Diagnosa cepat, perbaikan laptop, upgrade RAM dan SSD, serta laptop baru dan bekas Grade A+ bergaransi.');
+        $homeHeading = (string) ($homeCms['hero_title'] ?? $heroBanner['title'] ?? 'Service & Toko Laptop Terpercaya');
+        $seo = $seoMetadata->homepage(
+            $homeDescription,
+            $heroBanner['image_url'] ?? $homeCms['hero_image'] ?? null,
+            $homeHeading,
+        );
+
         return Inertia::render('Home', [
+            'seo' => $seo,
             'featuredProducts' => StorefrontProductResource::collection($featuredProducts)->resolve($request),
             'categories' => $categories,
-            'testimonials' => $testimonials,
-            'googleReviewsSummary' => [
-                'rating' => $googleReviews['rating'],
-                'user_rating_count' => $googleReviews['user_rating_count'],
-            ],
             'heroBanner' => $heroBanner,
             'ctaBanner' => $ctaBanner,
             'featuredServices' => $featuredServices,
             'latestPosts' => StorefrontPostResource::collection($latestPosts)->resolve($request),
-            'cms' => $contentService->home(),
+            'cms' => $homeCms,
         ]);
     }
 }

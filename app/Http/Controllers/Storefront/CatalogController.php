@@ -15,6 +15,7 @@ use App\Models\Promotion;
 use App\Models\Voucher;
 use App\Services\Catalog\ProductFilterService;
 use App\Services\Content\PublicContentService;
+use App\Services\Content\SeoMetadataService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,6 +27,7 @@ class CatalogController extends Controller
     public function __construct(
         private readonly ProductFilterService $filterService,
         private readonly PublicContentService $contentService,
+        private readonly SeoMetadataService $seoMetadata,
     ) {}
 
     public function index(Request $request): Response
@@ -134,6 +136,7 @@ class CatalogController extends Controller
                 'image_url' => $heroBannerModel->resolveImageUrl(),
             ] : null,
             'cms' => $this->contentService->catalog(),
+            'seo' => $this->seoMetadata->defaults($request),
         ]);
     }
 
@@ -197,6 +200,7 @@ class CatalogController extends Controller
             'relatedProducts' => StorefrontProductResource::collection($relatedProducts)->resolve($request),
             'reviews' => $reviews,
             'isWishlisted' => $isWishlisted,
+            'seo' => $this->seoMetadata->product($product),
         ]);
     }
 

@@ -1,2 +1,15 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /keranjang
+Disallow: /checkout
+Disallow: /akun
+Disallow: /pesanan/
+Disallow: /lacak-pesanan
+Disallow: /bandingkan
+Disallow: /masuk
+Disallow: /daftar
+Disallow: /api/
+Disallow: /mcp
+
+Sitemap: https://andixilaptop.com/sitemap.xml

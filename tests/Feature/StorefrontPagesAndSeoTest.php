@@ -143,3 +143,16 @@ it('serves dynamic banners, services, CMS content, and footer pages from admin d
         'status' => 'pending',
     ]);
 });
+
+it('uses configured Google Maps embed link on Home and Contact pages', function () {
+    $embedUrl = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3965.123!2d106.833!3d-6.3686';
+    Setting::setValue('store_maps_embed_url', $embedUrl, 'store', 'string');
+
+    $this->get('/')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('store.maps_embed_url', $embedUrl));
+
+    $this->get('/kontak')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('store.maps_embed_url', $embedUrl));
+});

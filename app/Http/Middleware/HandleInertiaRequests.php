@@ -2,12 +2,14 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\UserRole;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Services\Content\PublicContentService;
+use App\Services\Content\SeoMetadataService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -80,8 +82,13 @@ class HandleInertiaRequests extends Middleware
             ])
             ->all();
 
+        $defaultAddress = $user
+            ? $user->addresses()->orderByDesc('is_default')->latest('id')->first()
+            : null;
+
         return [
             ...parent::share($request),
+            'seo' => app(SeoMetadataService::class)->defaults($request),
             'auth' => [
                 'user' => $user ? [
                     'id' => $user->id,
@@ -89,6 +96,22 @@ class HandleInertiaRequests extends Middleware
                     'email' => $user->email,
                     'phone' => $user->phone,
                     'avatar_url' => $user->avatar_url,
+                    'roles' => $user->getRoleNames()->values()->all(),
+                    'permissions' => $user->getAllPermissions()->pluck('name')->values()->all(),
+                    'is_staff' => $user->isStaff(),
+                    'is_member' => $user->hasRole(UserRole::Member->value),
+                    'default_address' => $defaultAddress ? [
+                        'id' => $defaultAddress->id,
+                        'label' => $defaultAddress->label,
+                        'recipient_name' => $defaultAddress->recipient_name,
+                        'phone' => $defaultAddress->phone,
+                        'province_name' => $defaultAddress->province_name,
+                        'city_name' => $defaultAddress->city_name,
+                        'district_name' => $defaultAddress->district_name,
+                        'postal_code' => $defaultAddress->postal_code,
+                        'rajaongkir_destination_id' => $defaultAddress->rajaongkir_destination_id,
+                        'address_line' => $defaultAddress->address_line,
+                    ] : null,
                 ] : null,
             ],
             'store' => [
@@ -103,6 +126,7 @@ class HandleInertiaRequests extends Middleware
                 'opening_hours' => (string) Setting::getValue('store_opening_hours', 'Senin–Minggu 09.30–19.30 WIB'),
                 'latitude' => (string) Setting::getValue('store_latitude', '-6.3686'),
                 'longitude' => (string) Setting::getValue('store_longitude', '106.8330'),
+                'maps_embed_url' => (string) Setting::getValue('store_maps_embed_url', ''),
                 'announcement' => (string) Setting::getValue('store_announcement', 'Garansi Unit Grade A+ & Resmi · Bisa Ambil di Workshop atau Kirim Seluruh Indonesia'),
                 'footer_description' => (string) Setting::getValue('store_footer_description', ''),
                 'socials' => [

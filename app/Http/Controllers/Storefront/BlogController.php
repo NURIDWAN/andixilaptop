@@ -9,6 +9,7 @@ use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Redirect;
 use App\Services\Content\PublicContentService;
+use App\Services\Content\SeoMetadataService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -18,6 +19,7 @@ class BlogController extends Controller
 {
     public function __construct(
         private readonly PublicContentService $contentService,
+        private readonly SeoMetadataService $seoMetadata,
     ) {}
 
     public function index(Request $request): Response
@@ -75,6 +77,7 @@ class BlogController extends Controller
                 'tag' => $tagSlug,
             ],
             'cms' => $this->contentService->blog(),
+            'seo' => $this->seoMetadata->defaults($request),
         ]);
     }
 
@@ -118,6 +121,7 @@ class BlogController extends Controller
         return Inertia::render('Blog/Show', [
             'post' => (new StorefrontPostResource($post))->resolve($request),
             'relatedPosts' => StorefrontPostResource::collection($relatedPosts)->resolve($request),
+            'seo' => $this->seoMetadata->blogPost($post),
         ]);
     }
 }
