@@ -66,7 +66,7 @@ class SitemapController extends Controller
 
         Product::query()
             ->whereIn('status', [ProductStatus::Published->value, ProductStatus::OutOfStock->value])
-            ->each(function (Product $product) use ($sitemap): void {
+            ->each(function (Product $product) use ($sitemap, $baseUrl): void {
                 $sitemap->add(
                     Url::create($baseUrl."/produk/{$product->slug}")
                         ->setLastModificationDate($product->updated_at ?? now())
@@ -77,7 +77,7 @@ class SitemapController extends Controller
         Post::query()
             ->where('status', PostStatus::Published->value)
             ->where('noindex', false)
-            ->each(function (Post $post) use ($sitemap): void {
+            ->each(function (Post $post) use ($sitemap, $baseUrl): void {
                 $sitemap->add(
                     Url::create($baseUrl."/blog/{$post->slug}")
                         ->setLastModificationDate($post->updated_at ?? now())
@@ -85,7 +85,7 @@ class SitemapController extends Controller
                 );
             });
 
-        Page::query()->where('is_published', true)->each(function (Page $page) use ($sitemap): void {
+        Page::query()->where('is_published', true)->each(function (Page $page) use ($sitemap, $baseUrl): void {
             $sitemap->add(
                 Url::create($baseUrl."/halaman/{$page->slug}")
                     ->setLastModificationDate($page->updated_at ?? now()),
