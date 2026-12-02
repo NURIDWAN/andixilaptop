@@ -59,8 +59,10 @@ class BlogController extends Controller
             ->withQueryString();
 
         $categories = PostCategory::query()
+            ->with(['children' => fn ($query) => $query->orderBy('name')->select(['id', 'parent_id', 'name', 'slug'])])
+            ->whereNull('parent_id')
             ->orderBy('name')
-            ->get(['id', 'name', 'slug']);
+            ->get(['id', 'parent_id', 'name', 'slug']);
 
         return Inertia::render('Blog/Index', [
             'stickyPost' => $stickyPost ? (new StorefrontPostResource($stickyPost))->resolve($request) : null,

@@ -13,7 +13,13 @@ interface BlogIndexProps {
         last_page: number;
         links: Array<{ url: string | null; label: string; active: boolean }>;
     };
-    categories: Array<{ id: number; name: string; slug: string }>;
+    categories: Array<{
+        id: number;
+        parent_id?: number | null;
+        name: string;
+        slug: string;
+        children?: Array<{ id: number; parent_id?: number | null; name: string; slug: string }>;
+    }>;
     filters: { search: string; kategori: string; tag: string };
     cms: {
         hero_badge: string;
@@ -24,6 +30,33 @@ interface BlogIndexProps {
 
 export default function BlogIndex({ stickyPost, posts, categories, filters, cms }: BlogIndexProps) {
     const [search, setSearch] = useState(filters.search || '');
+    const allCategories = categories.flatMap((category) => [category, ...(category.children ?? [])]);
+    const activeCategory = allCategories.find((category) => category.slug === filters.kategori);
+    const hasSearchFilters = Boolean(filters.search || filters.tag || (filters.kategori && !activeCategory));
+    const siteUrl = 'https://andixilaptop.com';
+    const categoryUrl = activeCategory
+        ? `${siteUrl}/blog?kategori=${encodeURIComponent(activeCategory.slug)}`
+        : `${siteUrl}/blog`;
+    const categoryJsonLd = activeCategory
+        ? [
+              {
+                  '@context': 'https://schema.org',
+                  '@type': 'CollectionPage',
+                  name: `${activeCategory.name} — Artikel & Panduan Laptop`,
+                  description: `Artikel dan panduan laptop tentang ${activeCategory.name} dari Andixi Laptop.`,
+                  url: categoryUrl,
+              },
+              {
+                  '@context': 'https://schema.org',
+                  '@type': 'BreadcrumbList',
+                  itemListElement: [
+                      { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${siteUrl}/` },
+                      { '@type': 'ListItem', position: 2, name: 'Blog', item: `${siteUrl}/blog` },
+                      { '@type': 'ListItem', position: 3, name: activeCategory.name, item: categoryUrl },
+                  ],
+              },
+          ]
+        : undefined;
 
     const handleSearch = (e: FormEvent) => {
         e.preventDefault();
@@ -33,21 +66,43 @@ export default function BlogIndex({ stickyPost, posts, categories, filters, cms 
     return (
         <SiteLayout variant="company" activeNav="blog">
             <SeoHead
-                title="Artikel, Tips Service & Panduan Memilih Laptop"
-                description="Panduan membeli laptop kuliah/kerja, tips merawat baterai dan pendingin, serta review unit Grade A+ dari teknisi Andixi Laptop."
+                title={
+                    activeCategory
+                        ? `${activeCategory.name}: Artikel & Panduan Laptop`
+                        : 'Artikel, Tips Service & Panduan Memilih Laptop'
+                }
+                description={
+                    activeCategory
+                        ? `Baca artikel dan panduan laptop seputar ${activeCategory.name}, termasuk tips memilih, merawat, dan memperbaiki laptop.`
+                        : 'Panduan membeli laptop kuliah dan kerja, tips merawat baterai, serta review laptop Grade A+ dari tim Andixi Laptop.'
+                }
+                url={categoryUrl}
+                noindex={hasSearchFilters}
+                jsonLd={categoryJsonLd}
             />
 
             <section className="border-b border-[#E3E8EE] bg-white py-10">
                 <div className="mx-auto flex max-w-[1200px] flex-col justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-end">
                     <div>
+                        {activeCategory && (
+                            <nav aria-label="Breadcrumb" className="mb-4 text-xs text-[#797F85]">
+                                <Link href="/" className="hover:text-[#006DEA]">Beranda</Link>
+                                <span className="mx-2">›</span>
+                                <Link href="/blog" className="hover:text-[#006DEA]">Blog</Link>
+                                <span className="mx-2">›</span>
+                                <span className="font-semibold text-[#19222A]">{activeCategory.name}</span>
+                            </nav>
+                        )}
                         <span className="inline-block rounded-full bg-[#E6F4FF] px-3 py-1 text-[11px] font-bold text-[#006DEA] uppercase">
                             {cms.hero_badge}
                         </span>
                         <h1 className="mt-3 max-w-2xl text-2xl font-bold text-[#19222A] sm:text-3xl">
-                            {cms.hero_title}
+                            {activeCategory ? `Artikel ${activeCategory.name}` : cms.hero_title}
                         </h1>
                         <p className="mt-2 max-w-xl text-xs text-[#797F85] sm:text-sm">
-                            {cms.hero_subtitle}
+                            {activeCategory
+                                ? `Artikel dan panduan laptop seputar ${activeCategory.name}.`
+                                : cms.hero_subtitle}
                         </p>
                     </div>
 
@@ -85,18 +140,44 @@ export default function BlogIndex({ stickyPost, posts, categories, filters, cms 
                         >
                             Semua Artikel
                         </Link>
-                        {categories.map((c) => (
-                            <Link
-                                key={c.id}
-                                href={`/blog?kategori=${c.slug}`}
-                                className={`-mb-px border-b-2 pb-3 text-xs font-semibold transition ${
-                                    filters.kategori === c.slug
-                                        ? 'border-[#006DEA] text-[#006DEA]'
-                                        : 'border-transparent text-[#46515B] hover:text-[#006DEA]'
-                                }`}
-                            >
-                                {c.name}
-                            </Link>
+                        {categories.map((category) => (
+                            <div key={category.id} className="relative flex items-center gap-1">
+                                <Link
+                                    href={`/blog?kategori=${category.slug}`}
+                                    className={`-mb-px border-b-2 pb-3 text-xs font-semibold transition ${
+                                        filters.kategori === category.slug
+                                            ? 'border-[#006DEA] text-[#006DEA]'
+                                            : 'border-transparent text-[#46515B] hover:text-[#006DEA]'
+                                    }`}
+                                >
+                                    {category.name}
+                                </Link>
+                                {category.children && category.children.length > 0 && (
+                                    <details className="group relative -mb-px pb-3">
+                                        <summary
+                                            className="cursor-pointer list-none rounded border border-[#E3E8EE] px-1.5 py-0.5 text-[10px] text-[#46515B] hover:border-[#006DEA] hover:text-[#006DEA]"
+                                            aria-label={`Subkategori ${category.name}`}
+                                        >
+                                            ▾
+                                        </summary>
+                                        <div className="absolute top-full left-0 z-20 min-w-52 rounded-xl border border-[#E3E8EE] bg-white p-2 shadow-lg">
+                                            {category.children.map((child) => (
+                                                <Link
+                                                    key={child.id}
+                                                    href={`/blog?kategori=${child.slug}`}
+                                                    className={`block rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                                                        filters.kategori === child.slug
+                                                            ? 'bg-[#E6F4FF] text-[#006DEA]'
+                                                            : 'text-[#46515B] hover:bg-[#F7F8F9] hover:text-[#006DEA]'
+                                                    }`}
+                                                >
+                                                    {child.name}
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    </details>
+                                )}
+                            </div>
                         ))}
                     </div>
                 </div>
