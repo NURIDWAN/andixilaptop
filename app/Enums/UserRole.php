@@ -10,6 +10,7 @@ enum UserRole: string implements HasLabel
     case Admin = 'admin';
     case WarehouseStaff = 'warehouse_staff';
     case ContentStaff = 'content_staff';
+    case Member = 'member';
     case Customer = 'customer';
 
     public function getLabel(): string
@@ -19,6 +20,7 @@ enum UserRole: string implements HasLabel
             self::Admin => 'Admin',
             self::WarehouseStaff => 'Staf Gudang',
             self::ContentStaff => 'Staf Konten',
+            self::Member => 'Member',
             self::Customer => 'Pelanggan',
         };
     }

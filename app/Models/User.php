@@ -51,12 +51,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, OAu
             return false;
         }
 
-        $staffRoleNames = array_map(
-            static fn (UserRole $role): string => $role->value,
-            UserRole::staffRoles(),
-        );
-
-        return $this->hasAnyRole($staffRoleNames);
+        return $this->isStaff();
     }
 
     public function addresses(): HasMany
@@ -87,5 +82,20 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, OAu
     public function wishlists(): HasMany
     {
         return $this->hasMany(Wishlist::class);
+    }
+
+    public function serviceBookings(): HasMany
+    {
+        return $this->hasMany(ServiceBooking::class);
+    }
+
+    public function isStaff(): bool
+    {
+        $staffRoleNames = array_map(
+            static fn (UserRole $role): string => $role->value,
+            UserRole::staffRoles(),
+        );
+
+        return $this->hasAnyRole($staffRoleNames);
     }
 }
