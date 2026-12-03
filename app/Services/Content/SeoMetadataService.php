@@ -28,7 +28,7 @@ class SeoMetadataService
 
         $metadata = match ($routeName) {
             'home' => [
-                'title' => 'Service Laptop dan Toko Laptop Baru & Bekas Bergaransi',
+                'title' => 'Service Laptop dan Toko Laptop Baru & Bekas | Andixi Laptop',
                 'description' => 'Diagnosa cepat, perbaikan laptop, upgrade RAM dan SSD, serta pilihan laptop baru dan bekas Grade A+ bergaransi.',
                 'url' => self::SITE_URL.'/',
                 'h1' => 'Service & Toko Laptop Terpercaya',
@@ -208,18 +208,18 @@ class SeoMetadataService
         ]);
     }
 
-    public function homepage(string $description, ?string $image, string $h1): array
+    public function homepage(string $description, ?string $image, string $h1, iterable $products = []): array
     {
         $siteUrl = rtrim((string) config('app.canonical_url', self::SITE_URL), '/');
 
         return $this->build([
-            'title' => 'Service Laptop dan Toko Laptop Baru & Bekas Bergaransi',
+            'title' => 'Service Laptop dan Toko Laptop Baru & Bekas | Andixi Laptop',
             'description' => $description,
             'url' => $siteUrl.'/',
             'image' => $image,
             'h1' => $h1,
             'summary' => $description,
-            'jsonLd' => $this->homeSchemas(),
+            'jsonLd' => $this->homeSchemas($products),
         ]);
     }
 
@@ -232,7 +232,9 @@ class SeoMetadataService
         $rawTitle = trim((string) ($metadata['title'] ?? self::SITE_NAME));
         $suffix = ' | '.self::SITE_NAME;
         $titleLimit = 60 - mb_strlen($suffix);
-        $title = trim(mb_substr($rawTitle, 0, $titleLimit)).$suffix;
+        $title = $rawTitle === 'Service Laptop dan Toko Laptop Baru & Bekas | Andixi Laptop'
+                    ? $rawTitle
+                    : trim(mb_substr($rawTitle, 0, $titleLimit)).$suffix;
 
         $description = trim(preg_replace('/\s+/u', ' ', (string) ($metadata['description'] ?? '')) ?? '');
         $description = mb_substr($description, 0, 155);
@@ -257,12 +259,59 @@ class SeoMetadataService
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function homeSchemas(): array
+    private function homeSchemas(iterable $products = []): array
     {
         $siteUrl = rtrim((string) config('app.canonical_url', self::SITE_URL), '/');
         $logo = $siteUrl.'/images/brand-mark.png';
+        $productSchemas = [];
+
+        foreach ($products as $product) {
+            $productUrl = $siteUrl.'/produk/'.($product->slug ?? '');
+            $image = $product->getFirstMediaUrl('main_image') ?: $siteUrl.'/images/seo-default.png';
+            $productSchemas[] = [
+                '@context' => 'https://schema.org',
+                '@type' => 'Product',
+                'name' => $product->name,
+                'description' => $product->short_description ?: $product->name,
+                'image' => $image,
+                'url' => $productUrl,
+                'brand' => $product->brand?->name ? ['@type' => 'Brand', 'name' => $product->brand->name] : null,
+                'offers' => [
+                    '@type' => 'Offer',
+                    'url' => $productUrl,
+                    'priceCurrency' => 'IDR',
+                    'price' => (string) $product->base_price,
+                    'availability' => 'https://schema.org/'.(($product->units->isNotEmpty() || $product->variants->isNotEmpty()) ? 'InStock' : 'OutOfStock'),
+                    'itemCondition' => 'https://schema.org/NewCondition',
+                ],
+            ];
+        }
 
         return [
+            [
+                '@context' => 'https://schema.org',
+                '@type' => 'LocalBusiness',
+                '@id' => $siteUrl.'/#business',
+                'name' => self::SITE_NAME,
+                'url' => $siteUrl.'/',
+                'logo' => $logo,
+                'telephone' => '+62895360989862',
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => 'Jl. Pisangan Raya No.117, Cireundeu',
+                    'addressLocality' => 'Ciputat Timur',
+                    'addressRegion' => 'Banten',
+                    'postalCode' => '15419',
+                    'addressCountry' => 'ID',
+                ],
+                'openingHoursSpecification' => [[
+                    '@type' => 'OpeningHoursSpecification',
+                    'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+                    'opens' => '10:00',
+                    'closes' => '22:00',
+                ]],
+                'sameAs' => ['https://www.instagram.com/andixilaptop', 'https://wa.me/62895360989862'],
+            ],
             [
                 '@context' => 'https://schema.org',
                 '@type' => 'WebSite',
@@ -281,6 +330,7 @@ class SeoMetadataService
                 'url' => $siteUrl.'/',
                 'logo' => $logo,
             ],
+            ...$productSchemas,
         ];
     }
 

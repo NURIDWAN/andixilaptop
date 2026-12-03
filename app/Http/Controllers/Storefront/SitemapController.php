@@ -95,6 +95,27 @@ class SitemapController extends Controller
         return response($sitemap->render(), 200, ['Content-Type' => 'application/xml']);
     }
 
+    public function llms(): Response
+    {
+        $baseUrl = rtrim((string) config('app.canonical_url'), '/');
+        $content = implode("\n", [
+            '# Andixi Laptop',
+            '',
+            'Andixi Laptop adalah toko dan workshop laptop di Ciputat Timur, Tangerang Selatan.',
+            'Layanan utama: service laptop dan MacBook, upgrade RAM/SSD, laptop baru, serta laptop bekas Grade A+ bergaransi.',
+            'Workshop buka setiap hari pukul 10.00–22.00 WIB.',
+            '',
+            '## Halaman utama',
+            "- {$baseUrl}/",
+            "- {$baseUrl}/layanan",
+            "- {$baseUrl}/toko",
+            "- {$baseUrl}/faq",
+            "- {$baseUrl}/kontak",
+        ]);
+
+        return response($content, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
     public function robots(): Response
     {
         $sitemapUrl = rtrim((string) config('app.canonical_url'), '/').'/sitemap.xml';

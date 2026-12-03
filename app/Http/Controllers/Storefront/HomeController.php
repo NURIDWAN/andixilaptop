@@ -97,6 +97,7 @@ class HomeController extends Controller
             $homeDescription,
             $heroBanner['image_url'] ?? $homeCms['hero_image'] ?? null,
             $homeHeading,
+            $featuredProducts,
         );
 
         return Inertia::render('Home', [
