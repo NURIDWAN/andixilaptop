@@ -11,6 +11,14 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AuthorizeArticleMcp
 {
+    /** @var array<int, string> */
+    private const PUBLIC_READ_TOOLS = [
+        'list_articles',
+        'get_article',
+        'list_article_categories',
+        'list_article_tags',
+    ];
+
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user('api');
@@ -26,7 +34,22 @@ class AuthorizeArticleMcp
             return $this->error('INSUFFICIENT_SCOPE', 'MCP read scope is required.', 403, 'mcp:use');
         }
 
+        if ($this->requiresEditorialScope($request) && ! $user->tokenCan('mcp:editorial')) {
+            return $this->error('INSUFFICIENT_SCOPE', 'Editorial scope is required.', 403, 'mcp:editorial');
+        }
+
         return $next($request);
+    }
+
+    private function requiresEditorialScope(Request $request): bool
+    {
+        if ($request->input('method') !== 'tools/call') {
+            return false;
+        }
+
+        $toolName = $request->input('params.name');
+
+        return is_string($toolName) && ! in_array($toolName, self::PUBLIC_READ_TOOLS, true);
     }
 
     private function error(string $code, string $message, int $status, ?string $requiredScope = null): JsonResponse

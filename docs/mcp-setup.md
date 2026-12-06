@@ -18,6 +18,8 @@ The remote server exposes the complete article tool set through `/mcp/app`, incl
 
 OAuth clients must request both `mcp:use` and `mcp:editorial` when editorial operations are needed. Existing access tokens keep their original scopes. If a tool reports `INSUFFICIENT_SCOPE`, disconnect the Andixi connector in ChatGPT, remove its saved authorization if shown, and connect `https://andixilaptop.com/mcp/app` again. Approve the consent screen with the editorial scope visible. Do not copy or manually edit access or refresh tokens.
 
+Editorial tool calls made with a read-only token return an OAuth `insufficient_scope` challenge for `mcp:editorial` at the HTTP transport layer. The MCP client must follow that challenge and complete authorization again; a normal MCP tool error is not sufficient to upgrade an existing token.
+
 ## Production configuration
 
 Set these values in the server environment, never in Git:

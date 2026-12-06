@@ -7,8 +7,8 @@ use App\Mcp\Servers\AppServer;
 use Illuminate\Support\Facades\Route;
 use Laravel\Mcp\Facades\Mcp;
 
-app(ArticleMcpRegistrar::class)->oauthRoutes(registration: false);
 Route::post('/oauth/register', RegisterArticleClientController::class)
     ->name('mcp.oauth.register');
+app(ArticleMcpRegistrar::class)->oauthRoutes(registration: false);
 Mcp::web('/mcp/app', AppServer::class)
     ->middleware(['auth:api', AuthorizeArticleMcp::class, 'throttle:mcp']);

@@ -50,8 +50,10 @@ it('BL-10 advertises editorial OAuth scopes and requires explicit consent for wr
     $response = $this->postJson('/mcp/app', [
         'jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/call',
         'params' => ['name' => 'publish_article', 'arguments' => ['id' => $this->post->id, 'confirmed' => true]],
-    ])->assertOk()->assertJsonPath('result.isError', true);
-    expect($response->json('result.content.0.text'))->toContain('INSUFFICIENT_SCOPE');
+    ])->assertForbidden()
+        ->assertHeader('WWW-Authenticate', 'Bearer error="insufficient_scope", scope="mcp:editorial"')
+        ->assertJsonPath('error.code', 'INSUFFICIENT_SCOPE')
+        ->assertJsonPath('error.required_scope', 'mcp:editorial');
     expect(app(PublishArticle::class)->handle(new Request(['id' => $this->post->id, 'confirmed' => true]))->isError())->toBeTrue();
     expect($this->post->fresh()->status)->toBe(PostStatus::Draft);
 });
