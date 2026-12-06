@@ -6,7 +6,9 @@ use App\Models\User;
 use App\Services\Article\ArticleEditor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 
+#[Name('schedule_article')]
 #[Description('Schedules or reschedules an article for future publication after explicit confirmation. Requires publisher access. Returns scheduled status until the scheduler publishes it.')]
 class ScheduleArticle extends ArticleTool
 {

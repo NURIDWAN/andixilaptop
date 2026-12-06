@@ -7,11 +7,14 @@ namespace App\Mcp\Tools;
 use App\Models\PostCategory;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
+use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tool;
 
+#[Name('list_article_categories')]
 #[Description('Lists available blog categories, including parent-child relationships, so the user can choose category IDs for an article. This tool is read-only.')]
 class ListArticleCategories extends Tool
 {
@@ -37,7 +40,7 @@ class ListArticleCategories extends Tool
 
             $categories = $query->limit($validated['limit'] ?? 100)->get();
 
-            return Response::text(json_encode([
+            return Response::json([
                 'categories' => $categories->map(fn (PostCategory $category): array => [
                     'id' => $category->id,
                     'name' => $category->name,
@@ -48,9 +51,11 @@ class ListArticleCategories extends Tool
                         'slug' => $category->parent->slug,
                     ] : null,
                 ])->values()->all(),
-            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        } catch (\Throwable) {
-            return Response::text('Unable to list article categories.');
+            ]);
+        } catch (ValidationException $exception) {
+            return ArticleTool::failure('INVALID_ARGUMENT', 'Periksa kembali isian.', ['errors' => $exception->errors()]);
+        } catch (\Throwable $exception) {
+            return ArticleTool::failure('INTERNAL_ERROR', 'Kategori artikel tidak dapat dimuat. Silakan coba kembali.', [], $exception);
         }
     }
 

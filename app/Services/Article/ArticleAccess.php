@@ -6,6 +6,7 @@ use App\Models\Post;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class ArticleAccess
 {
@@ -23,9 +24,16 @@ class ArticleAccess
     {
         $user = auth('api')->user();
         abort_unless($user instanceof User, 401);
-        Gate::forUser($user)->authorize('viewAny', Post::class);
-        abort_unless($user->tokenCan('mcp:editorial') || (! $editorial && $user->tokenCan('mcp:use')), 403,
-            'Hubungkan ulang akun dengan izin editorial.');
+        abort_unless($user->is_active, 403, 'Akun tidak aktif.');
+        if ($editorial && ! $user->tokenCan('mcp:editorial')) {
+            throw new HttpException(403, 'Editorial scope is required. Reconnect the MCP client to request mcp:editorial.');
+        }
+        if (! $editorial && ! $user->tokenCan('mcp:use') && ! $user->tokenCan('mcp:editorial')) {
+            throw new HttpException(403, 'MCP read scope is required.');
+        }
+        if ($editorial) {
+            Gate::forUser($user)->authorize('viewAny', Post::class);
+        }
 
         return $user;
     }
@@ -34,8 +42,11 @@ class ArticleAccess
     {
         $user = $this->remoteUser(false);
 
-        return $this->query($user)->when(! $user->tokenCan('mcp:editorial'),
-            fn (Builder $query) => $query->where('status', 'published'));
+        if ($user->tokenCan('mcp:editorial')) {
+            return $this->query($user);
+        }
+
+        return Post::query()->where('status', 'published');
     }
 
     public function validateSave(User $user, array $data, ?Post $post = null): array

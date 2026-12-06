@@ -6,13 +6,18 @@ namespace App\Mcp\Tools;
 
 use App\Models\Post;
 use App\Services\Article\ArticleAccess;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
+use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tool;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
+#[Name('list_articles')]
 #[Description('Lists accessible articles. Defaults to published articles. Editorial scope supports every status and trash. Supply page for pagination metadata.')]
 class ListArticles extends Tool
 {
@@ -57,8 +62,21 @@ class ListArticles extends Tool
                 'articles' => $articles, 'current_page' => $page->currentPage(),
                 'last_page' => $page->lastPage(), 'total' => $page->total(),
             ] : $articles);
-        } catch (\Throwable) {
-            return Response::error('Daftar artikel tidak dapat dimuat. Periksa isian dan izin akun.');
+        } catch (ValidationException $exception) {
+            return ArticleTool::failure('INVALID_ARGUMENT', 'Periksa kembali isian.', ['errors' => $exception->errors()]);
+        } catch (AuthorizationException $exception) {
+            return ArticleTool::failure('FORBIDDEN', 'Akun tidak memiliki permission untuk membaca artikel.', [], $exception);
+        } catch (HttpExceptionInterface $exception) {
+            $scopeRequired = str_contains(mb_strtolower($exception->getMessage()), 'scope');
+
+            return ArticleTool::failure(
+                $scopeRequired ? 'INSUFFICIENT_SCOPE' : 'FORBIDDEN',
+                $scopeRequired ? 'MCP read scope is required.' : 'Akses daftar artikel tidak diizinkan.',
+                $scopeRequired ? ['required_scope' => 'mcp:use'] : [],
+                $exception,
+            );
+        } catch (\Throwable $exception) {
+            return ArticleTool::failure('INTERNAL_ERROR', 'Daftar artikel tidak dapat dimuat. Silakan coba kembali.', [], $exception);
         }
     }
 

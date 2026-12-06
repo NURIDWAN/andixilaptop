@@ -8,7 +8,9 @@ use App\Services\Article\ArticleMedia;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 
+#[Name('upload_article_image')]
 #[Description('Previews or uploads an article image from an approved HTTPS source or ChatGPT file. Supports featured_image, gallery and open_graph collections. Set confirmed=true after explicit user confirmation to save. Accepts valid JPEG, PNG or WebP up to 5 MB.')]
 class UploadArticleImage extends ArticleTool
 {

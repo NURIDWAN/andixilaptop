@@ -25,6 +25,9 @@ class ArticleEditor
             $data['author_id'] = $user->id;
             $data['status'] = PostStatus::Draft->value;
             $data['published_at'] = null;
+            if (Gate::forUser($user)->denies('publish', Post::class)) {
+                $data['is_sticky'] = false;
+            }
             $data['slug'] = filled($data['slug'] ?? null) ? $data['slug'] : Str::slug($data['title']);
             $this->validateSlug($data['slug']);
             $post = Post::create(Arr::except($data, ['category_ids', 'tag_ids', 'product_ids']));
@@ -53,6 +56,9 @@ class ArticleEditor
                 if (array_key_exists($field, $data)) {
                     $data[$field] = $data[$field] ?? false;
                 }
+            }
+            if (Gate::forUser($user)->denies('publish', Post::class)) {
+                $data['is_sticky'] = false;
             }
             $post->fill(Arr::except($data, ['new_slug', 'category_ids', 'tag_ids', 'product_ids']));
             $post->save();

@@ -6,6 +6,7 @@ use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\PostTag;
 use App\Models\User;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -65,10 +66,12 @@ class ArticleTaxonomy
                 PostCategory::query()->orderBy('id')->lockForUpdate()->get(['id']);
             }
             $record = $model->newQuery()->whereKey($id)->lockForUpdate()->first();
-            if ($record) {
-                $record->posts()->detach();
-                $record->delete();
+            if (! $record) {
+                throw (new ModelNotFoundException)->setModel($model::class, [$id]);
             }
+
+            $record->posts()->detach();
+            $record->delete();
 
             return ['type' => $type, 'id' => $id, 'deleted' => true];
         });

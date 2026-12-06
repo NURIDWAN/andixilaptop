@@ -7,7 +7,9 @@ use App\Services\Article\ArticleEditor;
 use App\Services\Article\ArticleMedia;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 
+#[Name('remove_article_featured_image')]
 #[Description('Removes the featured-image assignment after explicit confirmation. The image remains in the article gallery.')]
 class RemoveArticleFeaturedImage extends ArticleTool
 {

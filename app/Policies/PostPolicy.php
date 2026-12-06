@@ -3,7 +3,6 @@
 namespace App\Policies;
 
 use App\Enums\PostStatus;
-use App\Enums\UserRole;
 use App\Models\Post;
 use App\Models\User;
 
@@ -11,12 +10,8 @@ class PostPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->is_active && $user->hasAnyRole([
-            UserRole::Owner->value,
-            UserRole::Admin->value,
-            UserRole::Editor->value,
-            UserRole::ContentStaff->value,
-        ]);
+        return $user->is_active && ($user->checkPermissionTo('manage_content', 'web')
+            || $user->checkPermissionTo('publish_posts', 'web'));
     }
 
     public function view(User $user, Post $post): bool
@@ -27,7 +22,7 @@ class PostPolicy
 
     public function create(User $user): bool
     {
-        return $this->viewAny($user);
+        return $this->viewAny($user) && $user->checkPermissionTo('manage_content', 'web');
     }
 
     public function update(User $user, Post $post): bool
@@ -38,9 +33,7 @@ class PostPolicy
 
     public function publish(User $user): bool
     {
-        return $user->is_active && $user->hasAnyRole([
-            UserRole::Owner->value, UserRole::Admin->value, UserRole::Editor->value,
-        ]);
+        return $user->is_active && $user->checkPermissionTo('publish_posts', 'web');
     }
 
     public function restore(User $user, Post $post): bool

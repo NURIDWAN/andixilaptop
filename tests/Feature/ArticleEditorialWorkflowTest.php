@@ -19,12 +19,19 @@ use App\Services\Article\ArticleEditor;
 use Illuminate\Database\QueryException;
 use Laravel\Mcp\Request;
 use Laravel\Passport\Passport;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 beforeEach(function () {
     foreach (['editor', 'content_staff'] as $role) {
         Role::findOrCreate($role, 'web');
     }
+    $manageContent = Permission::findOrCreate('manage_content', 'web');
+    $publishPosts = Permission::findOrCreate('publish_posts', 'web');
+    Role::findByName('editor', 'web')->syncPermissions([$manageContent, $publishPosts]);
+    Role::findByName('content_staff', 'web')->syncPermissions([$manageContent]);
+    app(PermissionRegistrar::class)->forgetCachedPermissions();
     $this->editor = User::factory()->create(['is_active' => true]);
     $this->editor->assignRole('editor');
     $this->writer = User::factory()->create(['is_active' => true]);
@@ -40,10 +47,11 @@ it('BL-10 advertises editorial OAuth scopes and requires explicit consent for wr
     $this->get('/.well-known/oauth-authorization-server')->assertJsonPath('scopes_supported.1', 'mcp:editorial');
     $this->get('/.well-known/oauth-protected-resource/mcp/app')->assertJsonPath('scopes_supported.1', 'mcp:editorial');
     Passport::actingAs($this->editor, ['mcp:use']);
-    $this->postJson('/mcp/app', [
+    $response = $this->postJson('/mcp/app', [
         'jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/call',
         'params' => ['name' => 'publish_article', 'arguments' => ['id' => $this->post->id, 'confirmed' => true]],
-    ])->assertForbidden();
+    ])->assertOk()->assertJsonPath('result.isError', true);
+    expect($response->json('result.content.0.text'))->toContain('INSUFFICIENT_SCOPE');
     expect(app(PublishArticle::class)->handle(new Request(['id' => $this->post->id, 'confirmed' => true]))->isError())->toBeTrue();
     expect($this->post->fresh()->status)->toBe(PostStatus::Draft);
 });
@@ -58,7 +66,16 @@ it('BL-02 discovers all editorial tool schemas through the normal MCP endpoint',
         $names = $names->merge(collect($response->json('result.tools'))->pluck('name'));
         $cursor = $response->json('result.nextCursor');
     } while ($cursor);
-    expect($names)->toContain('publish_article', 'change_article_status', 'restore_article_revision', 'preview_article', 'bulk_update_articles');
+    expect($names->unique()->sort()->values()->all())->toBe([
+        'bulk_update_articles', 'change_article_status', 'compare_article_revisions',
+        'create_article', 'delete_article_taxonomy', 'get_article', 'list_article_categories',
+        'list_article_media', 'list_article_revisions', 'list_article_tags', 'list_articles',
+        'list_articles_missing_images', 'preview_article', 'preview_article_image',
+        'publish_article', 'remove_article_featured_image', 'restore_article',
+        'restore_article_revision', 'save_article_taxonomy', 'schedule_article',
+        'set_article_featured_image', 'trash_article', 'update_article', 'update_article_media',
+        'upload_article_image',
+    ]);
 });
 
 it('BL-02 keeps the default published list and permits paginated editorial reads', function () {
@@ -69,6 +86,20 @@ it('BL-02 keeps the default published list and permits paginated editorial reads
     expect($data['total'])->toBe(1)->and($data['articles'][0]['status'])->toBe('draft');
     expect(app(GetArticle::class)->handle(new Request(['id' => $this->post->id]))->isError())->toBeFalse();
     Passport::actingAs($this->editor, ['mcp:use']);
+    expect(app(GetArticle::class)->handle(new Request(['id' => $this->post->id]))->isError())->toBeTrue();
+});
+
+it('BL-02 lets a read-only token read any published article but not drafts', function () {
+    $published = Post::create([
+        'author_id' => $this->editor->id, 'title' => 'Published article',
+        'slug' => 'published-article', 'content' => '<p>Published.</p>',
+        'status' => PostStatus::Published, 'published_at' => now(),
+    ]);
+    Passport::actingAs($this->writer, ['mcp:use']);
+
+    $response = app(GetArticle::class)->handle(new Request(['id' => $published->id]));
+    expect($response->isError())->toBeFalse()
+        ->and(json_decode((string) $response->content(), true)['id'])->toBe($published->id);
     expect(app(GetArticle::class)->handle(new Request(['id' => $this->post->id]))->isError())->toBeTrue();
 });
 
@@ -187,13 +218,12 @@ it('BL-02 protects preview access against other authors and inactive users', fun
     $this->actingAs($this->writer, 'web')->get(route('articles.preview', $this->post))->assertForbidden();
 });
 
-
-it('BL-10 preserves legacy read tool names for read-only OAuth clients', function () {
+it('BL-10 exposes canonical read tool names for read-only OAuth clients', function () {
     $this->post->update(['status' => 'published', 'published_at' => now()]);
     Passport::actingAs($this->editor, ['mcp:use']);
     $response = $this->postJson('/mcp/app', [
         'jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/call',
-        'params' => ['name' => 'list-articles', 'arguments' => []],
+        'params' => ['name' => 'list_articles', 'arguments' => []],
     ])->assertOk()->assertJsonPath('result.isError', false);
     expect(json_decode($response->json('result.content.0.text'), true)[0]['id'])->toBe($this->post->id);
 });
@@ -202,7 +232,7 @@ it('BL-10 registers OAuth clients with support for editorial consent', function 
     $response = $this->postJson('/oauth/register', [
         'client_name' => 'Editorial test', 'redirect_uris' => ['https://claude.ai/api/mcp/auth_callback'],
     ])->assertCreated()->assertJsonPath('scope', 'mcp:use mcp:editorial');
-    $client = \Laravel\Passport\Passport::client()->newQuery()->findOrFail($response->json('client_id'));
+    $client = Passport::client()->newQuery()->findOrFail($response->json('client_id'));
     expect($client->hasScope('mcp:editorial'))->toBeTrue();
 });
 

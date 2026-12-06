@@ -7,7 +7,9 @@ use App\Services\Article\ArticleEditor;
 use App\Services\Article\ArticleMedia;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 
+#[Name('set_article_featured_image')]
 #[Description('Attaches or replaces an article featured image from an approved HTTPS source after explicit confirmation. Previous images remain available in the article gallery.')]
 class SetArticleFeaturedImage extends ArticleTool
 {

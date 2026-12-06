@@ -10,11 +10,13 @@ It exposes article listing and detail, category/tag lookup, image inspection and
 
 ## Article access (BL-10)
 
-Every remote request requires an active Owner, Admin, Editor, or Content Staff account. Content Staff can access their own articles and edit them while they are draft, pending review, or private. Editing published or scheduled articles and scheduling publication requires Owner, Admin, or Editor access. Lists, article detail, and missing-image results use the same ownership restrictions as the Filament article resource.
+Every remote request requires an active OAuth user. Public read tools (`list_articles`, `get_article`, `list_article_categories`, and `list_article_tags`) require `mcp:use` and expose only published content. Editorial tools require `mcp:editorial` plus Laravel permission and ownership checks. Content Staff can create and edit their own non-published articles; users with `publish_posts` can manage publication, scheduling, and all articles.
 
 The `editor` role is created by migration `2026_12_06_000000_add_article_editor_role`. Assign it explicitly to the intended staff account after deploying the migration. Existing users are not promoted automatically.
 
-The current remote tools still list and retrieve published articles only, except the missing-image tool which includes authorized drafts. Expanded status filters, editorial OAuth scopes, immediate publication, revisions, previews, and trash restoration are pending implementation.
+The remote server exposes the complete article tool set through `/mcp/app`, including publication, scheduling, revisions, previews, media, taxonomy, and trash restoration. The server never grants editorial access based on OAuth scope alone; role, permission, ownership, and confirmation checks remain enforced in Laravel.
+
+OAuth clients must request both `mcp:use` and `mcp:editorial` when editorial operations are needed. Existing access tokens keep their original scopes. If a tool reports `INSUFFICIENT_SCOPE`, disconnect the Andixi connector in ChatGPT, remove its saved authorization if shown, and connect `https://andixilaptop.com/mcp/app` again. Approve the consent screen with the editorial scope visible. Do not copy or manually edit access or refresh tokens.
 
 ## Production configuration
 
@@ -23,6 +25,8 @@ Set these values in the server environment, never in Git:
 ```dotenv
 APP_URL=https://andixilaptop.com
 MCP_AUTHORIZATION_SERVER_URL=https://andixilaptop.com
+# Comma-separated HTTPS hosts allowed for direct article image downloads.
+MCP_ARTICLE_IMAGE_HOSTS=
 ```
 
 Generate Passport keys on the server:
@@ -66,6 +70,10 @@ In claude.ai:
 6. Log in with an Andixi staff account and review the consent page before approving.
 7. Verify the available tools and the signed-in staff role before using write actions.
 
+## ChatGPT connector
+
+Use the same `https://andixilaptop.com/mcp/app` URL in ChatGPT's custom connector flow. If only read tools are available or editorial calls return `INSUFFICIENT_SCOPE`, disconnect the connector and connect it again so ChatGPT performs OAuth authorization again and requests `mcp:editorial`.
+
 ## Troubleshooting
 
 - Confirm the URL uses HTTPS and points to `/mcp/app`.
@@ -75,6 +83,8 @@ In claude.ai:
 - Ensure Passport public/private keys exist on the same server and are readable by PHP.
 - If OAuth registration reports empty `redirect_uris`, verify Claude supplied the callback URL and do not use a manually invented callback.
 - Verify Claude callback domains remain within the configured `https://claude.ai` and `https://claude.com` allowlist.
+- A `403` with `INSUFFICIENT_SCOPE` means the token must be reauthorized; do not weaken middleware or assign Admin to fix it.
+- A `NOT_FOUND` response from `get_article` means the article is not visible under the token's current scope and ownership rules; it is not an empty article response.
 - Do not expose the legacy `/mcp` static-token endpoint as a replacement for OAuth.
 - Do not commit `.env`, Passport keys, client secrets, or access tokens.
 

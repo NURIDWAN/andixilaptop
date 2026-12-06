@@ -8,9 +8,11 @@ use App\Services\Article\ArticleImageDownloader;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Arr;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[IsReadOnly]
+#[Name('preview_article_image')]
 #[Description('Validates an image at an approved HTTPS source without saving it. Returns image dimensions, MIME type and byte size.')]
 class PreviewArticleImage extends ArticleTool
 {

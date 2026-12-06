@@ -7,11 +7,14 @@ namespace App\Mcp\Tools;
 use App\Models\PostTag;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
+use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tool;
 
+#[Name('list_article_tags')]
 #[Description('Lists available blog tags so the user can choose tag IDs for an article. This tool is read-only.')]
 class ListArticleTags extends Tool
 {
@@ -34,11 +37,13 @@ class ListArticleTags extends Tool
                 });
             }
 
-            return Response::text(json_encode([
+            return Response::json([
                 'tags' => $query->limit($validated['limit'] ?? 100)->get()->values()->all(),
-            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        } catch (\Throwable) {
-            return Response::text('Unable to list article tags.');
+            ]);
+        } catch (ValidationException $exception) {
+            return ArticleTool::failure('INVALID_ARGUMENT', 'Periksa kembali isian.', ['errors' => $exception->errors()]);
+        } catch (\Throwable $exception) {
+            return ArticleTool::failure('INTERNAL_ERROR', 'Tag artikel tidak dapat dimuat. Silakan coba kembali.', [], $exception);
         }
     }
 

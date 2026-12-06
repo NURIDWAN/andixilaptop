@@ -8,7 +8,9 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Support\Arr;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 
+#[Name('update_article')]
 #[Description('Updates supplied article fields. Use publish_article, schedule_article or change_article_status for publication changes.')]
 class UpdateArticle extends ArticleTool
 {

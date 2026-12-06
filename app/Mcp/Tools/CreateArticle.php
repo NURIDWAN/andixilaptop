@@ -7,7 +7,9 @@ use App\Services\Article\ArticleEditor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 
+#[Name('create_article')]
 #[Description('Creates an article draft with content, SEO, categories, tags and related products.')]
 class CreateArticle extends ArticleTool
 {

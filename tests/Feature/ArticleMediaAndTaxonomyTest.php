@@ -16,11 +16,18 @@ use Illuminate\Support\Facades\Storage;
 use Laravel\Mcp\Request;
 use Laravel\Passport\Passport;
 use Mockery\MockInterface;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 beforeEach(function () {
     Role::findOrCreate('editor', 'web');
     Role::findOrCreate('content_staff', 'web');
+    $manageContent = Permission::findOrCreate('manage_content', 'web');
+    $publishPosts = Permission::findOrCreate('publish_posts', 'web');
+    Role::findByName('editor', 'web')->syncPermissions([$manageContent, $publishPosts]);
+    Role::findByName('content_staff', 'web')->syncPermissions([$manageContent]);
+    app(PermissionRegistrar::class)->forgetCachedPermissions();
     $this->editor = User::factory()->create(['is_active' => true]);
     $this->editor->assignRole('editor');
     $this->post = Post::create([
@@ -38,7 +45,8 @@ beforeEach(function () {
 
 it('BL-06 uploads a converted image with metadata and keeps the previous image in the gallery', function () {
     $image = UploadedFile::fake()->image('source.png', 100, 60);
-    Http::fake(['https://images.example.test/*' => Http::response(file_get_contents($image->getPathname()), 200, ['Content-Type' => 'image/png'])]);
+    $imageContents = file_get_contents($image->getPathname());
+    Http::fake(['https://images.example.test/*' => fn () => Http::response($imageContents, 200, ['Content-Type' => 'image/png'])]);
     $input = ['id' => $this->post->id, 'image_url' => 'https://images.example.test/image.png', 'confirmed' => true, 'alt_text' => 'Laptop', 'caption' => 'Foto laptop'];
     $response = app(UploadArticleImage::class)->handle(new Request($input));
     expect($response->isError())->toBeFalse();
@@ -102,7 +110,7 @@ it('BL-08 selects a dedicated Open Graph image and searches article image metada
     ]));
     expect($response->isError())->toBeFalse();
     $post = $this->post->fresh();
-    expect(app(SeoMetadataService::class)->blogPost($post)['image'])->toBe($image->getUrl());
+    expect(app(SeoMetadataService::class)->blogPost($post)['image'])->toEndWith('/storage/'.$image->id.'/og.png');
     $listed = app(ListArticleMedia::class)->handle(new Request(['id' => $post->id, 'search' => 'Panduan']));
     expect(json_decode((string) $listed->content(), true)['media'])->toHaveCount(1);
 });
