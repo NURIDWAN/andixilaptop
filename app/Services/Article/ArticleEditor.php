@@ -60,9 +60,30 @@ class ArticleEditor
             if (Gate::forUser($user)->denies('publish', Post::class)) {
                 $data['is_sticky'] = false;
             }
+
+            $relationChanges = false;
+            foreach (['category_ids' => 'categories', 'tag_ids' => 'tags', 'product_ids' => 'products'] as $key => $relation) {
+                if (! array_key_exists($key, $data)) {
+                    continue;
+                }
+
+                $current = $post->{$relation}()->pluck($post->{$relation}()->getRelated()->getKeyName())->map(fn ($id): int => (int) $id)->sort()->values()->all();
+                $requested = collect($data[$key] ?? [])->map(fn ($id): int => (int) $id)->sort()->values()->all();
+                $relationChanges = $relationChanges || $current !== $requested;
+            }
+
             $post->fill(Arr::except($data, ['new_slug', 'category_ids', 'tag_ids', 'product_ids']));
-            $post->save();
-            $this->syncRelations($post, $data);
+            if ($post->isDirty()) {
+                $post->save();
+            }
+
+            if ($relationChanges) {
+                $this->syncRelations($post, $data);
+            }
+
+            if (! $post->wasChanged() && ! $relationChanges) {
+                throw ValidationException::withMessages(['article' => 'Setidaknya satu perubahan harus diberikan.']);
+            }
 
             return $post;
         });

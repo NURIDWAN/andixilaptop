@@ -12,6 +12,7 @@ use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
+use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tool;
@@ -21,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 #[Description('Gets an accessible article by ID or slug. Editorial scope includes drafts, private articles and optional trash.')]
 class GetArticle extends Tool
 {
-    public function handle(Request $request): Response
+    public function handle(Request $request): Response|ResponseFactory
     {
         try {
             $validated = $request->validate([
@@ -46,7 +47,7 @@ class GetArticle extends Tool
                 return ArticleTool::failure('NOT_FOUND', 'Artikel tidak ditemukan.');
             }
 
-            return Response::json([
+            return Response::structured([
                 'id' => $post->id,
                 'status' => $post->status->value,
                 'deleted_at' => $post->deleted_at?->toIso8601String(),
@@ -94,8 +95,51 @@ class GetArticle extends Tool
     {
         return [
             'trashed' => $schema->boolean()->description('Read a trashed article.'),
-            'id' => $schema->integer()->description('Optional article database ID.'),
-            'slug' => $schema->string()->description('Optional article slug.'),
+            'id' => $schema->integer()->description('Article database ID. Provide this or slug.'),
+            'slug' => $schema->string()->description('Article slug. Provide this or id.'),
+        ];
+    }
+
+    /** @return array<string, Type> */
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'id' => $schema->integer()->required(),
+            'status' => $schema->string()->required(),
+            'deleted_at' => $schema->string(),
+            'is_sticky' => $schema->boolean()->required(),
+            'canonical_url' => $schema->string(),
+            'noindex' => $schema->boolean()->required(),
+            'allow_comments' => $schema->boolean()->required(),
+            'product_ids' => $schema->array()->items($schema->integer())->required(),
+            'featured_image_url' => $schema->string(),
+            'media' => $schema->array()->items($schema->object([
+                'id' => $schema->integer()->required(),
+                'collection' => $schema->string()->required(),
+                'url' => $schema->string()->required(),
+                'mime_type' => $schema->string()->required(),
+                'bytes' => $schema->integer()->required(),
+                'alt_text' => $schema->string()->required(),
+                'caption' => $schema->string()->required(),
+            ]))->required(),
+            'title' => $schema->string()->required(),
+            'slug' => $schema->string()->required(),
+            'excerpt' => $schema->string(),
+            'content' => $schema->string()->required(),
+            'published_at' => $schema->string(),
+            'reading_time_minutes' => $schema->integer(),
+            'seo_title' => $schema->string(),
+            'seo_description' => $schema->string(),
+            'categories' => $schema->array()->items($schema->object([
+                'id' => $schema->integer()->required(),
+                'name' => $schema->string()->required(),
+                'slug' => $schema->string()->required(),
+            ]))->required(),
+            'tags' => $schema->array()->items($schema->object([
+                'id' => $schema->integer()->required(),
+                'name' => $schema->string()->required(),
+                'slug' => $schema->string()->required(),
+            ]))->required(),
         ];
     }
 }

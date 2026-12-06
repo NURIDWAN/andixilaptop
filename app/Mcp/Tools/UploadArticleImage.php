@@ -57,7 +57,7 @@ class UploadArticleImage extends ArticleTool
                 'file_name' => $schema->string()->description('Optional original file name.'),
             ])->withoutAdditionalProperties()->description('ChatGPT image file. Use this instead of image_url.'),
             'alt_text' => $schema->string()->description('Optional accessible alt text.'),
-            'confirmed' => $schema->boolean()->description('Must be true after explicit user confirmation to attach or replace the image.'),
+            'confirmed' => $schema->boolean()->required()->description('Must be true after explicit user confirmation to attach or replace the image.'),
         ];
     }
 }

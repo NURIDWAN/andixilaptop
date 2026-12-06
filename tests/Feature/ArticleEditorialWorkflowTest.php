@@ -78,6 +78,13 @@ it('BL-02 discovers all editorial tool schemas through the normal MCP endpoint',
         'set_article_featured_image', 'trash_article', 'update_article', 'update_article_media',
         'upload_article_image',
     ]);
+
+    $getArticle = $this->postJson('/mcp/app', [
+        'jsonrpc' => '2.0', 'id' => 2, 'method' => 'tools/list', 'params' => [],
+    ])->json('result.tools');
+    $getArticleSchema = collect($getArticle)->firstWhere('name', 'get_article');
+    expect($getArticleSchema['outputSchema']['properties']['id']['type'])->toBe('integer')
+        ->and($getArticleSchema['outputSchema']['properties']['content']['type'])->toBe('string');
 });
 
 it('BL-02 keeps the default published list and permits paginated editorial reads', function () {
@@ -86,9 +93,34 @@ it('BL-02 keeps the default published list and permits paginated editorial reads
     $page = app(ListArticles::class)->handle(new Request(['status' => 'all', 'page' => 1]));
     $data = json_decode((string) $page->content(), true);
     expect($data['total'])->toBe(1)->and($data['articles'][0]['status'])->toBe('draft');
-    expect(app(GetArticle::class)->handle(new Request(['id' => $this->post->id]))->isError())->toBeFalse();
+    expect(app(GetArticle::class)->handle(new Request(['id' => $this->post->id]))->responses()->first()->isError())->toBeFalse();
     Passport::actingAs($this->editor, ['mcp:use']);
     expect(app(GetArticle::class)->handle(new Request(['id' => $this->post->id]))->isError())->toBeTrue();
+});
+
+it('BL-02 returns get_article as MCP structured content with its output contract', function () {
+    $this->post->update(['status' => PostStatus::Published, 'published_at' => now()]);
+
+    $response = $this->postJson('/mcp/app', [
+        'jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/call',
+        'params' => ['name' => 'get_article', 'arguments' => ['id' => $this->post->id]],
+    ])->assertOk()->assertJsonPath('result.isError', false);
+
+    expect($response->json('result.structuredContent.id'))->toBe($this->post->id)
+        ->and($response->json('result.structuredContent.slug'))->toBe('panduan-editorial')
+        ->and($response->json('result.content.0.type'))->toBe('text')
+        ->and(json_decode($response->json('result.content.0.text'), true)['id'])->toBe($this->post->id);
+});
+
+it('BL-05 rejects an article update that contains no actual changes', function () {
+    $response = app(UpdateArticle::class)->handle(new Request([
+        'id' => $this->post->id,
+        'title' => 'Panduan editorial',
+    ]));
+
+    expect($response->isError())->toBeTrue()
+        ->and(json_decode((string) $response->content(), true)['error']['code'])->toBe('INVALID_ARGUMENT')
+        ->and($this->post->fresh()->title)->toBe('Panduan editorial');
 });
 
 it('BL-02 lets a read-only token read any published article but not drafts', function () {
@@ -100,8 +132,8 @@ it('BL-02 lets a read-only token read any published article but not drafts', fun
     Passport::actingAs($this->writer, ['mcp:use']);
 
     $response = app(GetArticle::class)->handle(new Request(['id' => $published->id]));
-    expect($response->isError())->toBeFalse()
-        ->and(json_decode((string) $response->content(), true)['id'])->toBe($published->id);
+    expect($response->responses()->first()->isError())->toBeFalse()
+        ->and(json_decode((string) $response->responses()->first()->content(), true)['id'])->toBe($published->id);
     expect(app(GetArticle::class)->handle(new Request(['id' => $this->post->id]))->isError())->toBeTrue();
 });
 

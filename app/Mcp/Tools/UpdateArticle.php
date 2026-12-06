@@ -69,4 +69,17 @@ class UpdateArticle extends ArticleTool
             'tag_ids' => $schema->array()->items($schema->integer())->description('Optional replacement tag IDs. Read them first.'),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'message' => $schema->string()->required(),
+            'id' => $schema->integer()->required(),
+            'title' => $schema->string()->required(),
+            'slug' => $schema->string()->required(),
+            'status' => $schema->string()->required(),
+            'published_at' => $schema->string(),
+            'deleted_at' => $schema->string(),
+        ];
+    }
 }
