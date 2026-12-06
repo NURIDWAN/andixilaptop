@@ -1,8 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
-import { AlertCircle, CheckCircle2, GitCompareArrows, MessageCircle, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, GitCompareArrows, X } from 'lucide-react';
 import { PropsWithChildren, useEffect, useState, useSyncExternalStore } from 'react';
+import { BottomNavbar } from '@/Components/BottomNavbar';
 import { SiteFooter } from '@/Components/SiteFooter';
 import { SiteHeader } from '@/Components/SiteHeader';
+import { WhatsAppIcon } from '@/Components/WhatsAppIcon';
 import { buildWhatsappUrl } from '@/lib/format';
 import { SharedPageProps } from '@/types/storefront';
 
@@ -57,15 +59,23 @@ export function SiteLayout({ children, variant = 'company', activeNav = '' }: Si
 
     const isErrorToast = Boolean(flash.error || hasValidationErrors);
 
+    const hasBottomNav = variant !== 'checkout';
+
     return (
-        <div className="flex min-h-screen flex-col bg-[#F7F8F9] text-[#19222A]">
+        <div
+            className={`flex min-h-screen flex-col bg-[#F7F8F9] text-[#19222A] ${
+                hasBottomNav ? 'pb-16 lg:pb-0' : ''
+            }`}
+        >
             <SiteHeader variant={variant} activeNav={activeNav} />
 
             {showToast && (
                 <div
                     role="alert"
                     aria-live="polite"
-                    className="fixed right-4 bottom-5 z-50 w-[calc(100%-2rem)] max-w-md sm:right-6 sm:bottom-6"
+                    className={`fixed right-4 z-50 w-[calc(100%-2rem)] max-w-md sm:right-6 ${
+                        hasBottomNav ? 'bottom-20 lg:bottom-6' : 'bottom-5 sm:bottom-6'
+                    }`}
                 >
                     <div
                         className={`flex items-start gap-3 rounded-2xl border px-4 py-3.5 text-xs font-medium shadow-xl ${
@@ -118,10 +128,10 @@ export function SiteLayout({ children, variant = 'company', activeNav = '' }: Si
             <SiteFooter />
 
             {/* Floating Compare Bar */}
-            {compareIds.length > 0 && variant !== 'checkout' && (
+            {compareIds.length > 0 && hasBottomNav && (
                 <Link
                     href="/bandingkan"
-                    className="fixed bottom-20 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#0A1E5C] px-4 py-2.5 text-xs font-semibold text-white shadow-lg hover:bg-[#0050BD]"
+                    className="fixed right-5 bottom-36 z-40 inline-flex items-center gap-2 rounded-full bg-[#0A1E5C] px-4 py-2.5 text-xs font-semibold text-white shadow-lg hover:bg-[#0050BD] lg:bottom-20"
                 >
                     <GitCompareArrows className="h-4 w-4" />
                     Bandingkan ({compareIds.length}/4)
@@ -129,7 +139,7 @@ export function SiteLayout({ children, variant = 'company', activeNav = '' }: Si
             )}
 
             {/* Floating WhatsApp CTA */}
-            {variant !== 'checkout' && (
+            {hasBottomNav && (
                 <a
                     href={buildWhatsappUrl(
                         store.whatsapp,
@@ -137,16 +147,23 @@ export function SiteLayout({ children, variant = 'company', activeNav = '' }: Si
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#1C832A] px-4 py-3 text-xs font-bold text-white shadow-lg transition-transform hover:scale-105"
+                    className="fixed right-5 bottom-20 z-40 inline-flex items-center gap-2 rounded-full bg-[#1C832A] px-4 py-3 text-xs font-bold text-white shadow-lg transition-transform hover:scale-105 lg:bottom-5"
                 >
-                    <MessageCircle className="h-4 w-4" />
+                    <WhatsAppIcon className="h-4 w-4" />
                     <span className="hidden sm:inline">Chat WhatsApp</span>
                 </a>
             )}
 
+            {/* Mobile & Tablet Bottom Navbar */}
+            {hasBottomNav && <BottomNavbar activeNav={activeNav} />}
+
             {/* Cookie Consent */}
             {!cookieAccepted && (
-                <div className="fixed bottom-4 left-4 right-4 z-50 mx-auto flex max-w-xl flex-col items-center justify-between gap-3 rounded-2xl border border-[#E3E8EE] bg-white p-4 shadow-xl sm:flex-row">
+                <div
+                    className={`fixed right-4 left-4 z-50 mx-auto flex max-w-xl flex-col items-center justify-between gap-3 rounded-2xl border border-[#E3E8EE] bg-white p-4 shadow-xl sm:flex-row ${
+                        hasBottomNav ? 'bottom-20 lg:bottom-4' : 'bottom-4'
+                    }`}
+                >
                     <p className="text-xs text-[#797F85]">
                         Kami menggunakan cookie untuk menjaga keranjang belanja dan analitik performa situs sesuai
                         Kebijakan Privasi.

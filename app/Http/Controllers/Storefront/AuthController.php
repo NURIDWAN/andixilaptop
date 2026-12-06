@@ -81,7 +81,7 @@ class AuthController extends Controller
             'is_active' => true,
         ]);
 
-        $user->assignRole(UserRole::Customer->value);
+        $user->assignRole(UserRole::Member->value);
 
         Auth::login($user);
         $request->session()->regenerate();
@@ -129,7 +129,7 @@ class AuthController extends Controller
                 'password' => Hash::make(Str::random(32)),
                 'is_active' => true,
             ]);
-            $user->assignRole(UserRole::Customer->value);
+            $user->assignRole(UserRole::Member->value);
         } else {
             $user->update([
                 'google_id' => $user->google_id ?: $googleUser->getId(),

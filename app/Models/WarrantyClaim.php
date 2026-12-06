@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\WarrantyClaimStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 use Spatie\MediaLibrary\HasMedia;
@@ -32,6 +33,24 @@ class WarrantyClaim extends Model implements HasMedia
             'status' => WarrantyClaimStatus::class,
             'resolved_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (WarrantyClaim $claim): void {
+            if (blank($claim->claim_number)) {
+                $claim->claim_number = static::generateClaimNumber();
+            }
+        });
+    }
+
+    public static function generateClaimNumber(): string
+    {
+        do {
+            $code = 'CLM-'.now()->format('Ymd').'-'.strtoupper(Str::random(5));
+        } while (static::query()->where('claim_number', $code)->exists());
+
+        return $code;
     }
 
     public function getActivitylogOptions(): LogOptions

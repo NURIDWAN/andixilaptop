@@ -3,11 +3,15 @@
 namespace App\Filament\Resources\WarrantyClaims\Schemas;
 
 use App\Enums\WarrantyClaimStatus;
+use App\Models\Warranty;
+use App\Models\WarrantyClaim;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 
 class WarrantyClaimForm
@@ -22,18 +26,34 @@ class WarrantyClaimForm
                     ->schema([
                         TextInput::make('claim_number')
                             ->label('Nomor Klaim')
-                            ->required(),
+                            ->default(fn (): string => WarrantyClaim::generateClaimNumber())
+                            ->disabled()
+                            ->dehydrated()
+                            ->required()
+                            ->unique(ignoreRecord: true),
                         Select::make('warranty_id')
                             ->label('Garansi')
-                            ->relationship('warranty', 'id')
-                            ->required(),
+                            ->relationship('warranty', 'warranty_code')
+                            ->searchable()
+                            ->preload()
+                            ->live()
+                            ->required()
+                            ->afterStateUpdated(function ($state, Get $get, Set $set): void {
+                                if (blank($state) || filled($get('user_id'))) {
+                                    return;
+                                }
+
+                                $warranty = Warranty::query()->find($state);
+                                if ($warranty?->user_id) {
+                                    $set('user_id', $warranty->user_id);
+                                }
+                            }),
                         Select::make('user_id')
                             ->label('Pelanggan')
                             ->relationship('user', 'name')
+                            ->searchable()
+                            ->preload()
                             ->default(null),
-                        TextInput::make('serial_number')
-                            ->label('Nomor Seri')
-                            ->required(),
                         Select::make('status')
                             ->label('Status Klaim')
                             ->options(WarrantyClaimStatus::class)

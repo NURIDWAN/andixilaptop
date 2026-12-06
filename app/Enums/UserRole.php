@@ -10,6 +10,7 @@ enum UserRole: string implements HasLabel
     case Admin = 'admin';
     case WarehouseStaff = 'warehouse_staff';
     case ContentStaff = 'content_staff';
+    case Editor = 'editor';
     case Member = 'member';
     case Customer = 'customer';
 
@@ -20,6 +21,7 @@ enum UserRole: string implements HasLabel
             self::Admin => 'Admin',
             self::WarehouseStaff => 'Staf Gudang',
             self::ContentStaff => 'Staf Konten',
+            self::Editor => 'Editor',
             self::Member => 'Member',
             self::Customer => 'Pelanggan',
         };
@@ -35,6 +37,7 @@ enum UserRole: string implements HasLabel
             self::Admin,
             self::WarehouseStaff,
             self::ContentStaff,
+            self::Editor,
         ];
     }
 }

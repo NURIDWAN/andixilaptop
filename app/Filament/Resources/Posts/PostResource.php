@@ -8,6 +8,7 @@ use App\Filament\Resources\Posts\Pages\ListPosts;
 use App\Filament\Resources\Posts\Schemas\PostForm;
 use App\Filament\Resources\Posts\Tables\PostsTable;
 use App\Models\Post;
+use App\Services\Article\ArticleAccess;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -28,6 +29,11 @@ class PostResource extends Resource
     protected static string|UnitEnum|null $navigationGroup = 'Konten & Blog';
 
     protected static ?int $navigationSort = 1;
+
+    public static function getEloquentQuery(): Builder
+    {
+        return app(ArticleAccess::class)->query(auth()->user());
+    }
 
     public static function getGloballySearchableAttributes(): array
     {

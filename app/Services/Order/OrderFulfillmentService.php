@@ -3,6 +3,7 @@
 namespace App\Services\Order;
 
 use App\Enums\OrderStatus;
+use App\Enums\WarrantySource;
 use App\Enums\WarrantyStatus;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -237,6 +238,9 @@ class OrderFulfillmentService
             Warranty::query()->firstOrCreate(
                 ['serial_number' => $item->serial_number],
                 [
+                    'warranty_code' => Warranty::generateWarrantyCode(),
+                    'generated_at' => now(),
+                    'source_type' => WarrantySource::Product,
                     'order_id' => $order->id,
                     'order_item_id' => $item->id,
                     'product_id' => $item->product_id,

@@ -1,12 +1,20 @@
 # Remote Articles MCP
 
-The read-only Laravel MCP server is available at:
+The Laravel articles MCP server is available at:
 
 ```text
 https://andixilaptop.com/mcp/app
 ```
 
-It exposes `list_articles` and `get_article` only. Write and delete operations are not registered.
+It exposes article listing and detail, category/tag lookup, image inspection and management, draft creation, article updates, and scheduled publication.
+
+## Article access (BL-10)
+
+Every remote request requires an active Owner, Admin, Editor, or Content Staff account. Content Staff can access their own articles and edit them while they are draft, pending review, or private. Editing published or scheduled articles and scheduling publication requires Owner, Admin, or Editor access. Lists, article detail, and missing-image results use the same ownership restrictions as the Filament article resource.
+
+The `editor` role is created by migration `2026_12_06_000000_add_article_editor_role`. Assign it explicitly to the intended staff account after deploying the migration. Existing users are not promoted automatically.
+
+The current remote tools still list and retrieve published articles only, except the missing-image tool which includes authorized drafts. Expanded status filters, editorial OAuth scopes, immediate publication, revisions, previews, and trash restoration are pending implementation.
 
 ## Production configuration
 
@@ -56,7 +64,7 @@ In claude.ai:
 4. Select **Sign in now**.
 5. Use Claude's published OAuth identity when offered.
 6. Log in with an Andixi staff account and review the consent page before approving.
-7. Keep the connector in read-only mode.
+7. Verify the available tools and the signed-in staff role before using write actions.
 
 ## Troubleshooting
 

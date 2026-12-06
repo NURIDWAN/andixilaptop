@@ -2,6 +2,8 @@
 
 return [
 
+    'article_image_hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env('MCP_ARTICLE_IMAGE_HOSTS', parse_url((string) env('APP_URL', ''), PHP_URL_HOST) ?: ''))))),
+
     /*
     |--------------------------------------------------------------------------
     | Redirect Domains

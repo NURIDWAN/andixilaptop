@@ -124,8 +124,6 @@ class HandleInertiaRequests extends Middleware
                 'email' => (string) Setting::getValue('store_email', 'halo@andixilaptop.id'),
                 'address' => (string) Setting::getValue('store_address', 'Rukan Margonda Raya, Depok'),
                 'opening_hours' => (string) Setting::getValue('store_opening_hours', 'Senin–Minggu 09.30–19.30 WIB'),
-                'latitude' => (string) Setting::getValue('store_latitude', '-6.3686'),
-                'longitude' => (string) Setting::getValue('store_longitude', '106.8330'),
                 'maps_embed_url' => (string) Setting::getValue('store_maps_embed_url', ''),
                 'announcement' => (string) Setting::getValue('store_announcement', 'Garansi Unit Grade A+ & Resmi · Bisa Ambil di Workshop atau Kirim Seluruh Indonesia'),
                 'footer_description' => (string) Setting::getValue('store_footer_description', ''),

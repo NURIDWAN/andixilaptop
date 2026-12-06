@@ -8,8 +8,7 @@ export interface StoreConfig {
     email: string;
     address: string;
     opening_hours: string;
-    latitude: string;
-    longitude: string;
+    maps_embed_url?: string;
     announcement?: string;
     footer_description?: string;
     socials?: {
@@ -65,12 +64,37 @@ export interface ServiceData {
     show_in_pricing_table?: boolean;
 }
 
+export interface DestinationItem {
+    id: string;
+    label: string;
+    province: string;
+    city: string;
+    district: string;
+    postal_code?: string | null;
+}
+
 export interface AuthUser {
     id: number;
     name: string;
     email: string;
     phone?: string | null;
     avatar_url?: string | null;
+    roles?: string[];
+    permissions?: string[];
+    is_staff?: boolean;
+    is_member?: boolean;
+    default_address?: {
+        id: number;
+        label: string;
+        recipient_name: string;
+        phone: string;
+        province_name: string;
+        city_name: string;
+        district_name: string;
+        postal_code: string;
+        rajaongkir_destination_id?: string | null;
+        address_line: string;
+    } | null;
 }
 
 export interface SharedPageProps {
@@ -184,6 +208,7 @@ export interface PostData {
     content: string;
     is_sticky: boolean;
     published_at?: string | null;
+    updated_at?: string | null;
     published_at_formatted?: string | null;
     reading_time_minutes: number;
     seo_title?: string | null;
@@ -191,6 +216,8 @@ export interface PostData {
     canonical_url?: string | null;
     noindex: boolean;
     featured_image?: string | null;
+    open_graph_image?: string | null;
+    featured_image_alt?: string;
     author?: { name: string; avatar_url?: string | null } | null;
     categories: Array<{ id: number; name: string; slug: string }>;
     tags: Array<{ id: number; name: string; slug: string }>;

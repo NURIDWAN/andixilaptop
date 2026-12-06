@@ -1,7 +1,8 @@
 import { Link, usePage } from '@inertiajs/react';
-import { MessageCircle, Share2 } from 'lucide-react';
+import { Share2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { SeoHead } from '@/Components/SeoHead';
+import { WhatsAppIcon } from '@/Components/WhatsAppIcon';
 import { SiteLayout } from '@/Layouts/SiteLayout';
 import { buildWhatsappUrl, formatRupiah, productThumbnail } from '@/lib/format';
 import { PostData, SharedPageProps } from '@/types/storefront';
@@ -33,30 +34,63 @@ export default function BlogShow({
         }
     };
 
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'Article',
-        headline: post.title,
-        description: post.seo_description || post.excerpt,
-        datePublished: post.published_at,
-        author: {
-            '@type': 'Person',
-            name: post.author?.name ?? store.name,
+    const siteUrl = 'https://andixilaptop.com';
+    const articleUrl = `${siteUrl}/blog/${post.slug}`;
+    const articleDescription = post.seo_description || post.excerpt || post.title;
+    const articleImage = post.open_graph_image || post.featured_image || `${siteUrl}/images/seo-default.png`;
+    const jsonLd = [
+        {
+            '@context': 'https://schema.org',
+            '@type': 'BlogPosting',
+            headline: post.title,
+            description: articleDescription,
+            image: articleImage,
+            datePublished: post.published_at,
+            dateModified: post.updated_at || post.published_at,
+            mainEntityOfPage: articleUrl,
+            author: {
+                '@type': 'Person',
+                name: post.author?.name ?? store.name,
+            },
+            publisher: {
+                '@type': 'Organization',
+                name: 'Andixi Laptop',
+                logo: { '@type': 'ImageObject', url: `${siteUrl}/images/brand-mark.png` },
+            },
         },
-        publisher: {
-            '@type': 'Organization',
-            name: store.name,
+        {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${siteUrl}/` },
+                { '@type': 'ListItem', position: 2, name: 'Artikel & Panduan', item: `${siteUrl}/blog` },
+                ...(post.categories[0]
+                    ? [{
+                          '@type': 'ListItem',
+                          position: 3,
+                          name: post.categories[0].name,
+                          item: `${siteUrl}/blog?kategori=${encodeURIComponent(post.categories[0].slug)}`,
+                      }]
+                    : []),
+                {
+                    '@type': 'ListItem',
+                    position: post.categories[0] ? 4 : 3,
+                    name: post.title,
+                    item: articleUrl,
+                },
+            ],
         },
-    };
+    ];
 
     return (
         <SiteLayout variant="company" activeNav="blog">
             <SeoHead
                 title={post.seo_title || post.title}
-                description={post.seo_description || post.excerpt}
-                canonical={post.canonical_url}
+                description={post.seo_description || post.excerpt || post.title}
+                url={post.canonical_url || articleUrl}
+                image={articleImage}
+                type="article"
                 noindex={post.noindex}
-                ogImage={post.featured_image}
                 jsonLd={jsonLd}
             />
 
@@ -127,7 +161,7 @@ export default function BlogShow({
 
                         <img
                             src={post.featured_image || '/images/template/tpl-03-9af718b2c5.png'}
-                            alt={post.title}
+                            alt={post.featured_image_alt || post.title}
                             className="mt-6 h-72 w-full rounded-2xl object-cover sm:h-96"
                         />
 
@@ -179,6 +213,7 @@ export default function BlogShow({
                                             <img
                                                 src={productThumbnail(prod.images, prod.id + idx)}
                                                 alt={prod.name}
+                                                loading="lazy"
                                                 className="h-14 w-14 rounded-lg object-cover"
                                             />
                                             <div className="min-w-0 flex-1">
@@ -218,7 +253,7 @@ export default function BlogShow({
                                 rel="noopener noreferrer"
                                 className="mt-4 flex items-center justify-center gap-2 rounded-full bg-[#006DEA] py-2.5 text-xs font-bold text-white"
                             >
-                                <MessageCircle className="h-4 w-4" />
+                                <WhatsAppIcon className="h-4 w-4" />
                                 Chat Teknisi {store.phone}
                             </a>
                         </div>

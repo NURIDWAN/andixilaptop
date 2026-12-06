@@ -38,7 +38,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Passport::authorizationView(fn (array $parameters) => view('mcp.authorize', $parameters));
         Passport::tokensCan([
-            'mcp:use' => 'Read Andixi Laptop article data through MCP.',
+            'mcp:use' => 'Membaca artikel terbit melalui MCP.',
+            'mcp:editorial' => 'Mengelola artikel, media, revisi, dan publikasi sesuai peran akun.',
         ]);
 
         RateLimiter::for('warranty-check', function (Request $request) {

@@ -76,12 +76,6 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
-    'google_places' => [
-        'api_key' => env('GOOGLE_PLACES_API_KEY'),
-        'place_id' => env('GOOGLE_PLACES_PLACE_ID'),
-        'cache_hours' => (int) env('GOOGLE_PLACES_CACHE_HOURS', 6),
-    ],
-
     'turnstile' => [
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret_key' => env('TURNSTILE_SECRET_KEY'),

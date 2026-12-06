@@ -23,7 +23,10 @@ class UsersTable
                 TextColumn::make('phone')
                     ->label('Telepon')
                     ->searchable(),
-
+                TextColumn::make('roles.name')
+                    ->label('Peran (Role)')
+                    ->badge()
+                    ->searchable(),
                 IconColumn::make('is_active')
                     ->boolean(),
                 TextColumn::make('email_verified_at')

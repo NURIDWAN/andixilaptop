@@ -160,8 +160,10 @@ class OrderController extends Controller
         ]);
     }
 
-    public function trackForm(): Response
+    public function trackForm(Request $request): Response
     {
+        $this->authorizeOrderCheck($request);
+
         return Inertia::render('Orders/Track', [
             'order' => null,
             'searched' => false,
@@ -170,6 +172,8 @@ class OrderController extends Controller
 
     public function track(TrackOrderRequest $request): Response
     {
+        $this->authorizeOrderCheck($request);
+
         $validated = $request->validated();
         $orderNumber = strtoupper(trim((string) $validated['order_number']));
         $contact = trim((string) $validated['contact']);
@@ -198,6 +202,14 @@ class OrderController extends Controller
             'order' => ($order && $matched) ? $this->serializeOrder($order) : null,
             'searched' => true,
         ]);
+    }
+
+    private function authorizeOrderCheck(Request $request): void
+    {
+        $user = $request->user();
+        if ($user && $user->roles()->exists() && ! $user->hasAnyPermission(['check_orders', 'manage_orders'])) {
+            abort(403, 'Anda tidak memiliki izin untuk mengecek pesanan.');
+        }
     }
 
     private function authorizeOrderAccess(Request $request, Order $order): void

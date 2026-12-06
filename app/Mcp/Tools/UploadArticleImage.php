@@ -1,22 +1,16 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Mcp\Tools;
 
-use App\Models\Post;
 use App\Models\User;
+use App\Services\Article\ArticleEditor;
+use App\Services\Article\ArticleMedia;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Http;
-use Laravel\Mcp\Request;
-use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
-use Laravel\Mcp\Server\Tool;
 
-#[Description('Previews or attaches an article featured image. ChatGPT can provide a file directly; JPG, JPEG, PNG, and WebP up to 5 MB are accepted. Run preview_article_image first, then use confirmed=true only after explicit user confirmation. The article is never published by this tool.')]
-class UploadArticleImage extends Tool
+#[Description('Previews or uploads an article image from an approved HTTPS source or ChatGPT file. Supports featured_image, gallery and open_graph collections. Set confirmed=true after explicit user confirmation to save. Accepts valid JPEG, PNG or WebP up to 5 MB.')]
+class UploadArticleImage extends ArticleTool
 {
     public function __construct()
     {
@@ -25,91 +19,32 @@ class UploadArticleImage extends Tool
         $this->setMeta('openai/toolInvocation/invoked', 'Gambar siap ditinjau');
     }
 
-    public function handle(Request $request): Response
+    protected function rules(): array
     {
-        try {
-            $validated = $request->validate([
-                'id' => ['nullable', 'integer', 'min:1', 'required_without:slug'],
-                'slug' => ['nullable', 'string', 'max:255', 'required_without:id'],
-                'image_url' => ['nullable', 'url', 'starts_with:https://', 'required_without:file'],
-                'file' => ['nullable', 'array', 'required_without:image_url'],
-                'file.download_url' => ['nullable', 'url', 'starts_with:https://', 'required_with:file'],
-                'file.file_id' => ['nullable', 'string', 'max:255', 'required_with:file'],
-                'file.mime_type' => ['nullable', 'string', 'max:100'],
-                'file.file_name' => ['nullable', 'string', 'max:255'],
-                'alt_text' => ['nullable', 'string', 'max:255'],
-                'confirmed' => ['required', 'boolean'],
-            ]);
+        return [
+            'id' => ['nullable', 'integer', 'min:1', 'required_without:slug'],
+            'slug' => ['nullable', 'string', 'max:255', 'required_without:id'],
+            'image_url' => ['nullable', 'url:https', 'max:8192', 'required_without:file'],
+            'file' => ['nullable', 'array', 'required_without:image_url'],
+            'file.download_url' => ['required_with:file', 'url:https', 'max:8192'],
+            'file.file_id' => ['required_with:file', 'string', 'max:255'],
+            'alt_text' => ['nullable', 'string', 'max:255'], 'caption' => ['nullable', 'string', 'max:1000'],
+            'collection' => ['sometimes', 'in:featured_image,gallery,open_graph'],
+            'confirmed' => ['required', 'boolean'],
+        ];
+    }
 
-            $post = isset($validated['id'])
-                ? Post::query()->whereKey($validated['id'])->first()
-                : Post::query()->where('slug', $validated['slug'])->first();
-            $user = auth('api')->user() ?? auth()->user();
-
-            if (! $post) {
-                return Response::text('Article not found.');
-            }
-            if (! $user instanceof User || Gate::forUser($user)->denies('update', $post)) {
-                return Response::text('You are not authorized to update this article.');
-            }
-            $imageUrl = $validated['image_url'] ?? $validated['file']['download_url'];
-            if ($validated['image_url'] ?? false) {
-                if (parse_url($imageUrl, PHP_URL_HOST) === 'pinterest.com' || str_ends_with((string) parse_url($imageUrl, PHP_URL_HOST), '.pinterest.com')) {
-                    return Response::text('Pinterest page URLs are not accepted. Provide a permitted direct image URL.');
-                }
-            }
-
-            $response = Http::timeout(10)->connectTimeout(5)->accept('image/*')->get($imageUrl);
-            if (! $response->successful()) {
-                return Response::text('Unable to download the image URL.');
-            }
-
-            $body = $response->body();
-            $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($body);
-            $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-            $dimensions = @getimagesizefromstring($body);
-            if (! isset($allowed[$mime]) || strlen($body) > 5 * 1024 * 1024 || $dimensions === false) {
-                return Response::text('Only valid JPEG, PNG, or WebP images up to 5 MB are accepted.');
-            }
-
-            if ($validated['confirmed'] !== true) {
-                return Response::text(json_encode([
-                    'message' => 'Gambar berhasil diterima dan siap dipasang sebagai featured image. Minta konfirmasi eksplisit pengguna sebelum memanggil tool ini lagi dengan confirmed=true.',
-                    'id' => $post->id,
-                    'title' => $post->title,
-                    'width' => $dimensions[0],
-                    'height' => $dimensions[1],
-                    'mime_type' => $mime,
-                ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-            }
-
-            $post->clearMediaCollection('featured_image');
-            $post->addMediaFromString($body)
-                ->usingFileName('article-'.$post->id.'-'.uniqid().'.'.$allowed[$mime])
-                ->withCustomProperties([
-                    'source_url' => $imageUrl,
-                    'alt_text' => $validated['alt_text'] ?? $post->title,
-                    'width' => $dimensions[0],
-                    'height' => $dimensions[1],
-                ])
-                ->toMediaCollection('featured_image');
-
-            return Response::text(json_encode([
-                'message' => 'Featured image attached.',
-                'id' => $post->id,
-                'title' => $post->title,
-                'featured_image_url' => $post->fresh()->getFirstMediaUrl('featured_image'),
-                'status' => $post->fresh()->status->value,
-            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        } catch (\Throwable) {
-            return Response::text('Unable to upload article image.');
-        }
+    protected function execute(User $user, array $data, ArticleEditor $editor): array
+    {
+        return app(ArticleMedia::class)->upload($user, $data);
     }
 
     /** @return array<string, Type> */
     public function schema(JsonSchema $schema): array
     {
         return [
+            'collection' => $schema->string()->enum(['featured_image', 'gallery', 'open_graph'])->description('Defaults to featured_image. Use gallery for inline article images.'),
+            'caption' => $schema->string(),
             'id' => $schema->integer()->description('Article database ID.'),
             'slug' => $schema->string()->description('Article slug.'),
             'image_url' => $schema->string()->description('Optional HTTPS direct image URL, not a Pinterest page URL.'),

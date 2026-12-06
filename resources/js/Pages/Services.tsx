@@ -33,15 +33,15 @@ const CATEGORY_ICON_MAP: Record<string, typeof Wrench> = {
 };
 
 export default function Services({ services, categories, cms }: ServicesPageProps) {
-    const { store } = usePage<SharedPageProps>().props;
+    const { auth, store } = usePage<SharedPageProps>().props;
     const [activeCategory, setActiveCategory] = useState('Semua Layanan');
     const tabs = ['Semua Layanan', ...categories];
 
     const bookingForm = useForm({
         service_id: services[0]?.id ? String(services[0].id) : '',
-        customer_name: '',
-        customer_phone: '',
-        customer_email: '',
+        customer_name: auth.user?.name || '',
+        customer_phone: auth.user?.phone || auth.user?.default_address?.phone || '',
+        customer_email: auth.user?.email || '',
         device_brand_model: '',
         service_method: 'workshop',
         issue_description: '',

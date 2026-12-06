@@ -11,11 +11,18 @@ class PostPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyRole([
+        return $user->is_active && $user->hasAnyRole([
             UserRole::Owner->value,
             UserRole::Admin->value,
+            UserRole::Editor->value,
             UserRole::ContentStaff->value,
         ]);
+    }
+
+    public function view(User $user, Post $post): bool
+    {
+        return $this->viewAny($user)
+            && ($this->publish($user) || $post->author_id === $user->id);
     }
 
     public function create(User $user): bool
@@ -25,26 +32,24 @@ class PostPolicy
 
     public function update(User $user, Post $post): bool
     {
-        if ($user->hasAnyRole([UserRole::Owner->value, UserRole::Admin->value])) {
-            return true;
-        }
-
-        return $user->hasRole(UserRole::ContentStaff->value) && $post->author_id === $user->id;
+        return $this->publish($user) || ($this->view($user, $post)
+            && ! in_array($post->status, [PostStatus::Published, PostStatus::Scheduled], true));
     }
 
     public function publish(User $user): bool
     {
-        return $user->hasAnyRole([UserRole::Owner->value, UserRole::Admin->value]);
+        return $user->is_active && $user->hasAnyRole([
+            UserRole::Owner->value, UserRole::Admin->value, UserRole::Editor->value,
+        ]);
+    }
+
+    public function restore(User $user, Post $post): bool
+    {
+        return $this->view($user, $post);
     }
 
     public function delete(User $user, Post $post): bool
     {
-        if ($user->hasAnyRole([UserRole::Owner->value, UserRole::Admin->value])) {
-            return true;
-        }
-
-        return $user->hasRole(UserRole::ContentStaff->value)
-            && $post->author_id === $user->id
-            && $post->status !== PostStatus::Published;
+        return $this->update($user, $post);
     }
 }

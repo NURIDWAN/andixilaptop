@@ -1,85 +1,94 @@
 {
   "node_modules/laravel-vite-plugin/inertia-helpers/index.js": [],
+  "resources/js/Components/BottomNavbar.tsx": [
+    "/build/assets/SiteLayout-Cw9Ofqqu.js"
+  ],
   "resources/js/Components/HeroBanner.tsx": [
     "/build/assets/HeroBanner-C0aS1Xli.js"
   ],
   "resources/js/Components/ProductCard.tsx": [
-    "/build/assets/ProductCard-C1IugXS6.js"
+    "/build/assets/ProductCard-Cn8Txp9j.js"
   ],
   "resources/js/Components/SeoHead.tsx": [
-    "/build/assets/SiteLayout-CSO4gkPi.js"
+    "/build/assets/SiteLayout-Cw9Ofqqu.js"
   ],
   "resources/js/Components/SiteFooter.tsx": [
-    "/build/assets/SiteLayout-CSO4gkPi.js"
+    "/build/assets/SiteLayout-Cw9Ofqqu.js"
   ],
   "resources/js/Components/SiteHeader.tsx": [
-    "/build/assets/SiteLayout-CSO4gkPi.js"
+    "/build/assets/SiteLayout-Cw9Ofqqu.js"
+  ],
+  "resources/js/Components/TrustindexWidget.tsx": [
+    "/build/assets/TrustindexWidget-DEr650Of.js"
+  ],
+  "resources/js/Components/WhatsAppIcon.tsx": [
+    "/build/assets/SiteLayout-Cw9Ofqqu.js"
   ],
   "resources/js/Layouts/SiteLayout.tsx": [
-    "/build/assets/SiteLayout-CSO4gkPi.js"
+    "/build/assets/SiteLayout-Cw9Ofqqu.js"
   ],
   "resources/js/Pages/About.tsx": [
-    "/build/assets/About-DpaNx3z_.js"
+    "/build/assets/About-BlLP3ast.js"
   ],
   "resources/js/Pages/Account/Dashboard.tsx": [
-    "/build/assets/Dashboard-DtoLt_bA.js"
+    "/build/assets/Dashboard-CVRQk-91.js"
   ],
   "resources/js/Pages/Auth/Login.tsx": [
-    "/build/assets/Login-pVBH2Loc.js"
+    "/build/assets/Login-DVnJb9xb.js"
   ],
   "resources/js/Pages/Auth/Register.tsx": [
-    "/build/assets/Register-BiXq7k49.js"
+    "/build/assets/Register-DAE4X35Y.js"
   ],
   "resources/js/Pages/Blog/Index.tsx": [
-    "/build/assets/Index-D2CGjoWG.js"
+    "/build/assets/Index-C0l0-LXO.js"
   ],
   "resources/js/Pages/Blog/Show.tsx": [
-    "/build/assets/Show-MqvpeXvE.js"
+    "/build/assets/Show-ChYHOBOB.js"
   ],
   "resources/js/Pages/Cart/Index.tsx": [
-    "/build/assets/Index-BMsQ84VF.js"
+    "/build/assets/Index-B_bL0mYI.js"
   ],
   "resources/js/Pages/Catalog/Compare.tsx": [
-    "/build/assets/Compare-BqeDOHCE.js"
+    "/build/assets/Compare-DEALygOt.js"
   ],
   "resources/js/Pages/Catalog/Index.tsx": [
-    "/build/assets/Index-CPtY498g.js"
+    "/build/assets/Index-vZsePs5v.js"
   ],
   "resources/js/Pages/Catalog/ProductShow.tsx": [
-    "/build/assets/ProductShow-DDCIyq4u.js"
+    "/build/assets/ProductShow-sAgdYsuY.js"
   ],
   "resources/js/Pages/Catalog/UnitShow.tsx": [
-    "/build/assets/UnitShow-BRIHPXVk.js"
+    "/build/assets/UnitShow-B4l_9oQp.js"
   ],
   "resources/js/Pages/Checkout/Index.tsx": [
-    "/build/assets/Index-C0VzqNt6.js"
+    "/build/assets/Index-CCMy_NSy.js"
   ],
   "resources/js/Pages/Contact.tsx": [
-    "/build/assets/Contact-DpLf5g3Z.js"
+    "/build/assets/Contact-D0hUfUyY.js"
   ],
   "resources/js/Pages/FaqWarranty.tsx": [
-    "/build/assets/FaqWarranty-COO5qnVF.js"
+    "/build/assets/FaqWarranty-CmH1oVoW.js"
   ],
   "resources/js/Pages/Home.tsx": [
-    "/build/assets/Home-Bd1d7nSZ.js"
+    "/build/assets/Home-BaifT_qe.js"
   ],
   "resources/js/Pages/LegalPage.tsx": [
-    "/build/assets/LegalPage-D7EdWEyN.js"
+    "/build/assets/LegalPage-dP3lOusV.js"
   ],
   "resources/js/Pages/Orders/Show.tsx": [
-    "/build/assets/Show-TpwpzhLT.js"
+    "/build/assets/Show-BSeW93_e.js"
   ],
   "resources/js/Pages/Orders/Track.tsx": [
-    "/build/assets/Track-DNT1vHqm.js"
+    "/build/assets/Track-C-9g66w7.js"
   ],
   "resources/js/Pages/Services.tsx": [
-    "/build/assets/Services-B4M_SseB.js"
+    "/build/assets/Services-CqB_sEUm.js"
   ],
   "resources/js/Pages/Warranty/Check.tsx": [
-    "/build/assets/Check-bhyVuIh-.js"
+    "/build/assets/Check-DnVhl9oZ.js"
   ],
   "resources/js/lib/format.ts": [
-    "/build/assets/SiteLayout-CSO4gkPi.js"
+    "/build/assets/SiteLayout-Cw9Ofqqu.js"
   ],
   "resources/js/ssr.tsx": []
 }

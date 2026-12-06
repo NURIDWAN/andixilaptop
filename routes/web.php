@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Mcp\ArticlePreviewController;
 use App\Http\Controllers\Mcp\ArticlesMcpController;
 use App\Http\Controllers\Storefront\AccountController;
 use App\Http\Controllers\Storefront\AuthController;
@@ -45,6 +46,10 @@ Route::get('/api/search-suggestions', [CatalogController::class, 'suggestions'])
 Route::match(['GET', 'POST'], '/mcp', ArticlesMcpController::class)
     ->middleware('throttle:mcp')
     ->name('mcp.articles');
+
+Route::get('/artikel/pratinjau/{post}', ArticlePreviewController::class)
+    ->middleware(['auth', 'throttle:mcp'])
+    ->name('articles.preview');
 
 // Blog / Articles
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
@@ -102,7 +107,9 @@ Route::post('/keluar', [AuthController::class, 'logout'])
 
 Route::middleware('auth')->prefix('/akun')->name('account.')->group(function (): void {
     Route::get('/', [AccountController::class, 'dashboard'])->name('dashboard');
+    Route::patch('/profil', [AccountController::class, 'updateProfile'])->name('profile.update');
     Route::post('/alamat', [AccountController::class, 'storeAddress'])->name('addresses.store');
+    Route::patch('/alamat/{address}/default', [AccountController::class, 'setDefaultAddress'])->name('addresses.default');
     Route::delete('/alamat/{address}', [AccountController::class, 'deleteAddress'])->name('addresses.destroy');
     Route::post('/garansi/{warranty}/klaim', [AccountController::class, 'submitClaim'])->name('warranties.claim');
     Route::post('/wishlist/toggle', [AccountController::class, 'toggleWishlist'])->name('wishlist.toggle');
@@ -111,6 +118,7 @@ Route::middleware('auth')->prefix('/akun')->name('account.')->group(function ():
 // SEO & Webhooks
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
+Route::get('/llms.txt', [SitemapController::class, 'llms'])->name('llms');
 Route::post('/webhooks/midtrans', MidtransWebhookController::class)->name('webhooks.midtrans');
 Route::post('/webhooks/qrisly', QrislyWebhookController::class)->name('webhooks.qrisly');
 Route::post('/webhooks/tebar', TebarWebhookController::class)->name('webhooks.tebar');

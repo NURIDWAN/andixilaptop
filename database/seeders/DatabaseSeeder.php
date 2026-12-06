@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             SettingSeeder::class,
             CatalogDemoSeeder::class,
             PublicContentSeeder::class,
+            WarrantyDemoSeeder::class,
         ]);
     }
 }

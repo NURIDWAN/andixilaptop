@@ -191,6 +191,25 @@ export default function CheckoutIndex({ cart, addresses, shippingConfig, payment
         }
     };
 
+    useEffect(() => {
+        if (
+            form.data.fulfillment_type !== 'delivery' ||
+            !form.data.address.rajaongkir_destination_id ||
+            rates.length > 0 ||
+            loadingRates
+        ) {
+            return;
+        }
+
+        const destinationId = form.data.address.rajaongkir_destination_id;
+        const timer = window.setTimeout(() => {
+            void loadShippingRates(destinationId);
+        }, 0);
+
+        return () => window.clearTimeout(timer);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [form.data.fulfillment_type, form.data.address.rajaongkir_destination_id]);
+
     const selectDestination = (dest: DestinationItem) => {
         skipDestSearchRef.current = true;
         setDestQuery(dest.label);

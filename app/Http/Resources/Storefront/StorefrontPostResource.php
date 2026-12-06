@@ -24,6 +24,7 @@ class StorefrontPostResource extends JsonResource
             'content' => $this->content,
             'is_sticky' => $this->is_sticky,
             'published_at' => $this->published_at?->toIso8601String(),
+            'updated_at' => $this->updated_at?->toIso8601String(),
             'published_at_formatted' => $this->published_at?->translatedFormat('d M Y'),
             'reading_time_minutes' => $this->reading_time_minutes,
             'seo_title' => $this->seo_title,
@@ -31,6 +32,8 @@ class StorefrontPostResource extends JsonResource
             'canonical_url' => $this->canonical_url,
             'noindex' => $this->noindex,
             'featured_image' => $featuredImage,
+            'open_graph_image' => $this->getFirstMediaUrl('open_graph') ?: $featuredImage,
+            'featured_image_alt' => $this->getFirstMedia('featured_image')?->getCustomProperty('alt_text') ?: $this->title,
             'author' => $this->relationLoaded('author') && $this->author ? [
                 'name' => $this->author->name,
                 'avatar_url' => $this->author->avatar_url,

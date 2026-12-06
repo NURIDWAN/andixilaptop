@@ -3,7 +3,6 @@ import {
     CheckCircle2,
     GitCompareArrows,
     Heart,
-    MessageCircle,
     Minus,
     Plus,
     ShieldCheck,
@@ -13,6 +12,7 @@ import {
 import { useState } from 'react';
 import { ProductCard } from '@/Components/ProductCard';
 import { SeoHead } from '@/Components/SeoHead';
+import { WhatsAppIcon } from '@/Components/WhatsAppIcon';
 import { SiteLayout } from '@/Layouts/SiteLayout';
 import { buildWhatsappUrl, discountPercent, formatRupiah, productThumbnail } from '@/lib/format';
 import { ProductData, SharedPageProps } from '@/types/storefront';
@@ -411,7 +411,7 @@ export default function ProductShow({
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1.5 rounded-full bg-[#E2EEDB] px-4 py-2 text-xs font-bold text-[#1C832A]"
                             >
-                                <MessageCircle className="h-3.5 w-3.5" />
+                                <WhatsAppIcon className="h-3.5 w-3.5" />
                                 Tanya via WhatsApp
                             </a>
 

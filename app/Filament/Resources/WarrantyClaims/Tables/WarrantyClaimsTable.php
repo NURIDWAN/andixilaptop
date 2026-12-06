@@ -13,18 +13,27 @@ class WarrantyClaimsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('claim_number')
-                    ->searchable(),
-
+                    ->label('Nomor Klaim')
+                    ->searchable()
+                    ->sortable()
+                    ->copyable(),
+                TextColumn::make('warranty.warranty_code')
+                    ->label('ID Garansi')
+                    ->searchable()
+                    ->copyable(),
                 TextColumn::make('user.name')
-                    ->searchable(),
-                TextColumn::make('serial_number')
+                    ->label('Pelanggan')
+                    ->placeholder('-')
                     ->searchable(),
                 TextColumn::make('status')
+                    ->label('Status')
                     ->badge()
                     ->searchable(),
                 TextColumn::make('resolved_at')
+                    ->label('Diselesaikan')
                     ->dateTime()
                     ->sortable(),
                 TextColumn::make('created_at')

@@ -1,57 +1,33 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Mcp\Tools;
 
+use App\Models\User;
+use App\Services\Article\ArticleEditor;
+use App\Services\Article\ArticleImageDownloader;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\JsonSchema\Types\Type;
-use Illuminate\Support\Facades\Http;
-use Laravel\Mcp\Request;
-use Laravel\Mcp\Response;
+use Illuminate\Support\Arr;
 use Laravel\Mcp\Server\Attributes\Description;
-use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('Checks a direct HTTPS image URL without changing any article. Use this before attaching an image.')]
-class PreviewArticleImage extends Tool
+#[IsReadOnly]
+#[Description('Validates an image at an approved HTTPS source without saving it. Returns image dimensions, MIME type and byte size.')]
+class PreviewArticleImage extends ArticleTool
 {
-    public function handle(Request $request): Response
+    protected function rules(): array
     {
-        try {
-            $data = $request->validate([
-                'image_url' => ['required', 'url', 'starts_with:https://'],
-            ]);
-            $host = strtolower((string) parse_url($data['image_url'], PHP_URL_HOST));
-            if ($host === 'pinterest.com' || str_ends_with($host, '.pinterest.com')) {
-                return Response::text('Pinterest page URLs are not accepted.');
-            }
-
-            $response = Http::timeout(10)->connectTimeout(5)->accept('image/*')->get($data['image_url']);
-            if (! $response->successful()) {
-                return Response::text('Image URL returned HTTP '.$response->status().'.');
-            }
-            $body = $response->body();
-            $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($body);
-            $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-            $size = @getimagesizefromstring($body);
-            if (! isset($allowed[$mime]) || strlen($body) > 5 * 1024 * 1024 || $size === false) {
-                return Response::text('Only valid JPEG, PNG, or WebP images up to 5 MB are accepted.');
-            }
-
-            return Response::text(json_encode([
-                'valid' => true, 'image_url' => $data['image_url'], 'mime' => $mime,
-                'extension' => $allowed[$mime], 'bytes' => strlen($body),
-                'width' => $size[0], 'height' => $size[1],
-                'message' => 'Preview only. No article was changed. Ask for explicit confirmation before attaching.',
-            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        } catch (\Throwable) {
-            return Response::text('Unable to preview image URL.');
-        }
+        return ['image_url' => ['required', 'url:https', 'max:8192']];
     }
 
-    /** @return array<string, Type> */
+    protected function execute(User $user, array $data, ArticleEditor $editor): array
+    {
+        $image = app(ArticleImageDownloader::class)->download($data['image_url']);
+
+        return ['valid' => true, 'mime' => $image['mime_type'], ...Arr::except($image, ['body'])];
+    }
+
     public function schema(JsonSchema $schema): array
     {
-        return ['image_url' => $schema->string()->description('Direct HTTPS image URL, not a Pinterest page URL.')];
+        return ['image_url' => $schema->string()->required()->description('Approved HTTPS direct image URL.')];
     }
 }

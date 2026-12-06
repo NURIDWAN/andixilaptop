@@ -19,7 +19,19 @@ class WarrantyPolicy
 
     public function view(User $user, Warranty $warranty): bool
     {
-        return $this->viewAny($user) || ($warranty->user_id !== null && $warranty->user_id === $user->id);
+        if ($this->viewAny($user)) {
+            return true;
+        }
+
+        if ($warranty->user_id !== null && $warranty->user_id === $user->id) {
+            return true;
+        }
+
+        if ($warranty->order && $warranty->order->user_id === $user->id) {
+            return true;
+        }
+
+        return $warranty->serviceBooking && $warranty->serviceBooking->user_id === $user->id;
     }
 
     public function update(User $user, Warranty $warranty): bool

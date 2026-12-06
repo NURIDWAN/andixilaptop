@@ -1,7 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { Laptop, Menu, Search, ShoppingBag, ShieldCheck, X } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
-import { buildWhatsappUrl, formatRupiah } from '@/lib/format';
+import { formatRupiah } from '@/lib/format';
 import { SharedPageProps } from '@/types/storefront';
 
 interface SuggestionItem {
@@ -19,8 +19,9 @@ interface SiteHeaderProps {
 }
 
 export function SiteHeader({ variant = 'company', activeNav = '' }: SiteHeaderProps) {
-    const { auth, store, cartCount, headerCategories = [] } = usePage<SharedPageProps>().props;
+    const { auth, store, cartCount } = usePage<SharedPageProps>().props;
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
@@ -75,43 +76,100 @@ export function SiteHeader({ variant = 'company', activeNav = '' }: SiteHeaderPr
         </span>
     );
 
+    const authActions = auth.user ? (
+        <Link
+            href="/akun"
+            className="rounded-full bg-[#E6F4FF] px-4 py-2 text-[13px] font-semibold text-[#006DEA] hover:bg-[#DCEFFF]"
+        >
+            {auth.user.name.split(' ')[0]}
+        </Link>
+    ) : (
+        <div className="hidden items-center gap-2 sm:flex">
+            <Link
+                href="/masuk"
+                className="rounded-full border border-[#006DEA] px-4 py-1.5 text-[13px] font-semibold text-[#006DEA] hover:bg-[#E6F4FF]"
+            >
+                Masuk
+            </Link>
+            <Link
+                href="/daftar"
+                className="rounded-full bg-[#006DEA] px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0050BD]"
+            >
+                Daftar
+            </Link>
+        </div>
+    );
+
     return (
         <header className="sticky top-0 z-40 w-full bg-white shadow-[0_1px_4px_rgba(25,34,42,0.06)]">
-            {/* Utility Bar */}
-            <div className="border-b border-[#E3E8EE] bg-white">
-                <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-4 py-1.5 text-[11px] text-[#19222AB3] sm:px-6">
-                    <span className="truncate">
-                        {variant === 'store'
-                            ? store.announcement ||
-                              'Garansi Unit Grade A+ & Resmi · Bisa Ambil di Workshop atau Kirim Seluruh Indonesia'
-                            : `${store.address} · ${store.opening_hours}`}
-                    </span>
-                    <div className="flex items-center gap-4">
-                        <Link href="/cek-garansi" className="hover:text-[#006DEA]">
-                            Cek Garansi
-                        </Link>
-                        <Link href="/lacak-pesanan" className="hover:text-[#006DEA]">
-                            Lacak Pesanan
-                        </Link>
-                        <a
-                            href={buildWhatsappUrl(store.whatsapp, 'Halo Andixi Laptop, saya ingin konsultasi.')}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-semibold text-[#006DEA] hover:underline"
-                        >
-                            WhatsApp: {store.phone}
-                        </a>
-                    </div>
-                </div>
-            </div>
-
             {/* Main Bar */}
             {variant === 'store' ? (
                 <div className="mx-auto max-w-[1200px] px-4 py-3 sm:px-6">
-                    <div className="flex items-center gap-3 md:gap-5">
+                    {/* Mobile Store Bar */}
+                    <div className="flex items-center justify-between gap-3 sm:hidden">
                         <Link href="/" className="flex shrink-0 items-center gap-2.5">
                             {brandLogoMark}
-                            <span className="hidden flex-col sm:flex">
+                            <span className="text-[16px] font-bold text-[#19222A]">{store.name}</span>
+                        </Link>
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setMobileSearchOpen((prev) => !prev)}
+                                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E3E8EE] text-[#19222A]"
+                                aria-label="Cari produk"
+                            >
+                                <Search className="h-4 w-4" />
+                            </button>
+                            <Link
+                                href="/keranjang"
+                                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#E3E8EE] text-[#19222A]"
+                                aria-label="Keranjang Belanja"
+                            >
+                                <ShoppingBag className="h-4 w-4" />
+                                {cartCount > 0 && (
+                                    <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D33534] px-1 text-[10px] font-bold text-white">
+                                        {cartCount}
+                                    </span>
+                                )}
+                            </Link>
+                            <button
+                                type="button"
+                                onClick={() => setMobileOpen((prev) => !prev)}
+                                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E3E8EE] text-[#19222A]"
+                                aria-label="Toggle menu"
+                            >
+                                {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                            </button>
+                        </div>
+                    </div>
+
+                    {mobileSearchOpen && (
+                        <form
+                            onSubmit={handleSearchSubmit}
+                            className="mt-3 flex items-center rounded-full border border-[#C8CBCD] bg-[#F7F8F9] pl-4 pr-1.5 sm:hidden"
+                        >
+                            <input
+                                type="search"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Cari laptop, SSD, RAM..."
+                                className="w-full bg-transparent py-2 text-xs text-[#19222A] outline-none placeholder:text-[#797F85]"
+                            />
+                            <button
+                                type="submit"
+                                aria-label="Cari produk"
+                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#006DEA] text-white"
+                            >
+                                <Search className="h-3.5 w-3.5" />
+                            </button>
+                        </form>
+                    )}
+
+                    {/* Desktop Store Bar */}
+                    <div className="hidden items-center gap-3 sm:flex md:gap-5">
+                        <Link href="/" className="flex shrink-0 items-center gap-2.5">
+                            {brandLogoMark}
+                            <span className="flex flex-col">
                                 <span className="text-[17px] leading-tight font-bold text-[#19222A]">
                                     {store.name} Store
                                 </span>
@@ -185,56 +243,8 @@ export function SiteHeader({ variant = 'company', activeNav = '' }: SiteHeaderPr
                                 )}
                             </Link>
 
-                            {auth.user ? (
-                                <Link
-                                    href="/akun"
-                                    className="rounded-full bg-[#E6F4FF] px-4 py-2 text-[13px] font-semibold text-[#006DEA] hover:bg-[#DCEFFF]"
-                                >
-                                    {auth.user.name.split(' ')[0]}
-                                </Link>
-                            ) : (
-                                <div className="hidden items-center gap-2 sm:flex">
-                                    <Link
-                                        href="/masuk"
-                                        className="rounded-full border border-[#006DEA] px-4 py-1.5 text-[13px] font-semibold text-[#006DEA] hover:bg-[#E6F4FF]"
-                                    >
-                                        Masuk
-                                    </Link>
-                                    <Link
-                                        href="/daftar"
-                                        className="rounded-full bg-[#006DEA] px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0050BD]"
-                                    >
-                                        Daftar
-                                    </Link>
-                                </div>
-                            )}
+                            {authActions}
                         </div>
-                    </div>
-
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#797F85]">
-                        <div className="flex flex-wrap items-center gap-3">
-                            <Link href="/toko?condition=used" className="hover:text-[#006DEA]">
-                                Laptop Bekas Grade A+
-                            </Link>
-                            <Link href="/toko?condition=new" className="hover:text-[#006DEA]">
-                                Laptop Baru Resmi
-                            </Link>
-                            {headerCategories.map((cat) => (
-                                <Link
-                                    key={cat.id}
-                                    href={`/toko?category=${cat.slug}`}
-                                    className="hover:text-[#006DEA]"
-                                >
-                                    {cat.name}
-                                </Link>
-                            ))}
-                            <Link href="/bandingkan" className="hover:text-[#006DEA]">
-                                Bandingkan Laptop
-                            </Link>
-                        </div>
-                        <Link href="/layanan" className="font-medium text-[#006DEA] hover:underline">
-                            Butuh Service / Upgrade? →
-                        </Link>
                     </div>
                 </div>
             ) : variant === 'checkout' ? (
@@ -297,6 +307,7 @@ export function SiteHeader({ variant = 'company', activeNav = '' }: SiteHeaderPr
                                 </span>
                             )}
                         </Link>
+                        {authActions}
                         <button
                             type="button"
                             onClick={() => setMobileOpen((prev) => !prev)}

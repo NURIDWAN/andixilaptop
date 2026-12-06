@@ -73,6 +73,11 @@ class PageController extends Controller
 
     public function bookService(ServiceBookingRequest $request): RedirectResponse
     {
+        $user = $request->user();
+        if ($user && $user->roles()->exists() && ! $user->hasAnyPermission(['create_service_bookings', 'manage_orders'])) {
+            abort(403, 'Anda tidak memiliki izin untuk mengisi form booking.');
+        }
+
         $validated = $request->validated();
 
         $booking = ServiceBooking::query()->create([

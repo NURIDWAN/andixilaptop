@@ -15,18 +15,10 @@ import {
 import { HeroBanner } from '@/Components/HeroBanner';
 import { ProductCard } from '@/Components/ProductCard';
 import { SeoHead } from '@/Components/SeoHead';
+import { TrustindexWidget } from '@/Components/TrustindexWidget';
 import { SiteLayout } from '@/Layouts/SiteLayout';
 import { buildWhatsappUrl } from '@/lib/format';
 import { BannerData, PostData, ProductData, SharedPageProps } from '@/types/storefront';
-
-interface TestimonialItem {
-    id: number | string;
-    customer_name: string;
-    customer_role?: string | null;
-    product_bought?: string | null;
-    rating: number;
-    content: string;
-}
 
 interface FeaturedServiceItem {
     id: number;
@@ -65,21 +57,14 @@ interface HomeCmsData {
     vision_items: string[];
     reviews_title: string;
     reviews_subtitle: string;
+    trustindex_widget_id?: string;
     location_badge: string;
     location_title: string;
 }
 
 
-interface GoogleReviewsSummary {
-    rating: number | null;
-    user_rating_count: number;
-}
-
 interface HomeProps {
     featuredProducts: ProductData[];
-    testimonials: TestimonialItem[];
-    googleReviewsSummary: GoogleReviewsSummary;
-
     latestPosts: PostData[];
     heroBanner?: BannerData | null;
     ctaBanner?: BannerData | null;
@@ -97,9 +82,6 @@ const HIGHLIGHT_ICONS = {
 
 export default function Home({
     featuredProducts,
-    testimonials,
-    googleReviewsSummary,
-
     latestPosts,
     heroBanner,
     ctaBanner,
@@ -109,12 +91,14 @@ export default function Home({
 }: HomeProps) {
     const { store } = usePage<SharedPageProps>().props;
 
+    const siteUrl = 'https://andixilaptop.com';
     const jsonLd = [
         {
             '@context': 'https://schema.org',
             '@type': 'Organization',
-            name: store.name,
-            url: typeof window !== 'undefined' ? window.location.origin : 'https://andixilaptop.id',
+            name: 'Andixi Laptop',
+            url: siteUrl,
+            logo: store.logo_url || `${siteUrl}/images/brand-mark.png`,
             telephone: store.phone,
             email: store.email,
             address: {
@@ -126,11 +110,11 @@ export default function Home({
         {
             '@context': 'https://schema.org',
             '@type': 'WebSite',
-            name: store.name,
-            url: typeof window !== 'undefined' ? window.location.origin : 'https://andixilaptop.id',
+            name: 'Andixi Laptop',
+            url: siteUrl,
             potentialAction: {
                 '@type': 'SearchAction',
-                target: '/toko?search={search_term_string}',
+                target: `${siteUrl}/toko?search={search_term_string}`,
                 'query-input': 'required name=search_term_string',
             },
         },
@@ -139,11 +123,13 @@ export default function Home({
     return (
         <SiteLayout variant="company" activeNav="home">
             <SeoHead
-                title={`${store.name} — ${store.tagline || 'Service & Toko Laptop Baru & Bekas Bergaransi'}`}
+                title="Service Laptop dan Toko Laptop Baru & Bekas Bergaransi"
                 description={
                     heroBanner?.subtitle ||
-                    'Diagnosa cepat, perbaikan hardware & logic board, upgrade RAM/SSD, serta toko laptop baru dan bekas Grade A+ bergaransi resmi dan toko.'
+                    'Diagnosa cepat, perbaikan hardware dan logic board, upgrade RAM/SSD, serta laptop baru dan bekas Grade A+ bergaransi.'
                 }
+                image={heroBanner?.image_url || cms.hero_image}
+                url={`${siteUrl}/`}
                 jsonLd={jsonLd}
             />
 
@@ -406,9 +392,7 @@ export default function Home({
                             <div>
                                 <h3 className="text-lg font-bold text-[#19222A]">{cms.reviews_title}</h3>
                                 <p className="mt-0.5 text-xs font-semibold text-[#006DEA]">
-                                    {googleReviewsSummary.rating !== null
-                                                                        ? `${googleReviewsSummary.rating.toFixed(1)}★ · ${googleReviewsSummary.user_rating_count.toLocaleString('id-ID')} ulasan Google`
-                                                                        : cms.reviews_subtitle}
+                                    {cms.reviews_subtitle}
                                 </p>
                             </div>
                             <Link
@@ -419,43 +403,13 @@ export default function Home({
                             </Link>
                         </div>
 
-                        <div className="mt-5 space-y-3">
-                            {testimonials.length === 0 ? (
-                                <p className="rounded-xl bg-[#F7F8F9] p-4 text-xs text-[#797F85]">
-                                    Testimoni pelanggan dapat ditambahkan melalui panel admin.
-                                </p>
-                            ) : (
-                                testimonials.map((t) => (
-                                    <div key={t.id} className="rounded-xl bg-[#F7F8F9] p-4">
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-2.5">
-                                                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#DCEFFF] text-xs font-bold text-[#006DEA]">
-                                                    {t.customer_name.slice(0, 1)}
-                                                </span>
-                                                <div>
-                                                    <div className="text-xs font-bold text-[#19222A]">
-                                                        {t.customer_name}
-                                                    </div>
-                                                    {t.product_bought && (
-                                                        <div className="text-[11px] text-[#797F85]">
-                                                            {t.product_bought}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center gap-0.5 text-[#FDB813]">
-                                                {Array.from({ length: t.rating }).map((_, idx) => (
-                                                    <Star key={idx} className="h-3.5 w-3.5 fill-current" />
-                                                ))}
-                                            </div>
-                                        </div>
-                                        <p className="mt-2.5 text-xs leading-relaxed text-[#797F85]">
-                                            {t.content}
-                                        </p>
-                                    </div>
-                                ))
-                            )}
-                        </div>
+                        {cms.trustindex_widget_id ? (
+                            <TrustindexWidget widgetId={cms.trustindex_widget_id} />
+                        ) : (
+                            <p className="mt-5 rounded-xl bg-[#F7F8F9] p-4 text-xs text-[#797F85]">
+                                Widget ulasan Trustindex belum dikonfigurasi di pengaturan panel admin.
+                            </p>
+                        )}
                     </div>
                 </div>
             </section>
@@ -576,14 +530,16 @@ export default function Home({
                         </div>
 
                         <div className="mt-5 flex flex-wrap gap-3">
-                            <a
-                                href={`https://www.google.com/maps/search/?api=1&query=${store.latitude},${store.longitude}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="rounded-full bg-[#006DEA] px-5 py-2 text-xs font-bold text-white hover:bg-[#0050BD]"
-                            >
-                                Buka di Google Maps
-                            </a>
+                            {store.maps_embed_url && (
+                                <a
+                                    href={store.maps_embed_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="rounded-full bg-[#006DEA] px-5 py-2 text-xs font-bold text-white hover:bg-[#0050BD]"
+                                >
+                                    Buka di Google Maps
+                                </a>
+                            )}
                             <Link
                                 href="/kontak"
                                 className="rounded-full border border-[#E3E8EE] px-5 py-2 text-xs font-semibold text-[#19222A] hover:border-[#006DEA]"
@@ -593,19 +549,18 @@ export default function Home({
                         </div>
                     </div>
 
-                    <div className="overflow-hidden rounded-2xl border border-[#E3E8EE] bg-[#EEF2F6] lg:col-span-7">
-                        <iframe
-                            title={`Peta Lokasi ${store.name}`}
-                            src={
-                                store.maps_embed_url ||
-                                `https://maps.google.com/maps?q=${store.latitude},${store.longitude}&z=15&output=embed`
-                            }
-                            className="h-72 w-full border-0 lg:h-full"
-                            loading="lazy"
-                            allowFullScreen
-                            referrerPolicy="no-referrer-when-downgrade"
-                        />
-                    </div>
+                    {store.maps_embed_url && (
+                        <div className="overflow-hidden rounded-2xl border border-[#E3E8EE] bg-[#EEF2F6] lg:col-span-7">
+                            <iframe
+                                title={`Peta Lokasi ${store.name}`}
+                                src={store.maps_embed_url}
+                                className="h-72 w-full border-0 lg:h-full"
+                                loading="lazy"
+                                allowFullScreen
+                                referrerPolicy="no-referrer-when-downgrade"
+                            />
+                        </div>
+                    )}
                 </div>
             </section>
         </SiteLayout>

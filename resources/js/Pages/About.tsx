@@ -1,7 +1,8 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Award, CheckCircle2, ShieldCheck, Star, Users } from 'lucide-react';
+import { Award, CheckCircle2, ShieldCheck, Users } from 'lucide-react';
 import { HeroBanner } from '@/Components/HeroBanner';
 import { SeoHead } from '@/Components/SeoHead';
+import { TrustindexWidget } from '@/Components/TrustindexWidget';
 import { SiteLayout } from '@/Layouts/SiteLayout';
 import { SharedPageProps } from '@/types/storefront';
 
@@ -24,6 +25,7 @@ interface AboutCmsData {
     vision_items: string[];
     highlights: Array<{ icon?: string; title: string; description: string }>;
     legal_title: string;
+    trustindex_widget_id?: string;
 }
 
 const ABOUT_ICONS = {
@@ -33,10 +35,9 @@ const ABOUT_ICONS = {
 };
 
 export default function About({
-    testimonials,
     cms,
 }: {
-    testimonials: TestimonialItem[];
+    testimonials?: TestimonialItem[];
     cms: AboutCmsData;
 }) {
     const { store } = usePage<SharedPageProps>().props;
@@ -129,26 +130,11 @@ export default function About({
                     </div>
                 </div>
 
-                {testimonials.length > 0 && (
+                {cms.trustindex_widget_id && (
                     <div className="mt-10">
                         <h2 className="text-xl font-bold text-[#19222A]">Testimoni Pelanggan</h2>
-                        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-                            {testimonials.map((t) => (
-                                <div key={t.id} className="rounded-2xl border border-[#E3E8EE] bg-white p-5">
-                                    <div className="flex items-center gap-1 text-[#FDB813]">
-                                        {Array.from({ length: t.rating }).map((_, idx) => (
-                                            <Star key={idx} className="h-3.5 w-3.5 fill-current" />
-                                        ))}
-                                    </div>
-                                    <p className="mt-3 text-xs leading-relaxed text-[#797F85]">{t.content}</p>
-                                    <div className="mt-4 text-xs font-bold text-[#19222A]">
-                                        {t.customer_name}
-                                    </div>
-                                    {t.product_bought && (
-                                        <div className="text-[11px] text-[#006DEA]">{t.product_bought}</div>
-                                    )}
-                                </div>
-                            ))}
+                        <div className="mt-4 rounded-2xl border border-[#E3E8EE] bg-white p-6">
+                            <TrustindexWidget widgetId={cms.trustindex_widget_id} className="min-h-[120px]" />
                         </div>
                     </div>
                 )}

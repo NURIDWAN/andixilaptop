@@ -28,6 +28,15 @@ class RoleAndPermissionSeeder extends Seeder
             'manage_content',
             'publish_posts',
             'view_reports',
+            'check_orders',
+            'claim_warranties',
+            'create_service_bookings',
+        ];
+
+        $memberPermissions = [
+            'check_orders',
+            'claim_warranties',
+            'create_service_bookings',
         ];
 
         foreach ($permissions as $permission) {
@@ -48,6 +57,7 @@ class RoleAndPermissionSeeder extends Seeder
             'manage_content',
             'publish_posts',
             'view_reports',
+            ...$memberPermissions,
         ]);
 
         $warehouse = Role::query()->firstOrCreate(['name' => UserRole::WarehouseStaff->value]);
@@ -63,7 +73,14 @@ class RoleAndPermissionSeeder extends Seeder
             'manage_content',
         ]);
 
-        Role::query()->firstOrCreate(['name' => UserRole::Customer->value]);
+        $editor = Role::query()->firstOrCreate(['name' => UserRole::Editor->value]);
+        $editor->syncPermissions(['manage_content', 'publish_posts']);
+
+        $member = Role::query()->firstOrCreate(['name' => UserRole::Member->value]);
+        $member->syncPermissions($memberPermissions);
+
+        $customer = Role::query()->firstOrCreate(['name' => UserRole::Customer->value]);
+        $customer->syncPermissions($memberPermissions);
 
         $adminUser = User::query()->firstOrCreate(
             ['email' => 'admin@andixilaptop.test'],
@@ -86,5 +103,16 @@ class RoleAndPermissionSeeder extends Seeder
             ],
         );
         $warehouseUser->syncRoles([UserRole::WarehouseStaff->value]);
+
+        $memberUser = User::query()->firstOrCreate(
+            ['email' => 'member@andixilaptop.test'],
+            [
+                'name' => 'Member Andixi',
+                'password' => Hash::make('password'),
+                'email_verified_at' => now(),
+                'is_active' => true,
+            ],
+        );
+        $memberUser->syncRoles([UserRole::Member->value]);
     }
 }

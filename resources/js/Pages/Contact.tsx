@@ -2,6 +2,7 @@ import { useForm, usePage } from '@inertiajs/react';
 import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { FormEvent } from 'react';
 import { SeoHead } from '@/Components/SeoHead';
+import { WhatsAppIcon } from '@/Components/WhatsAppIcon';
 import { SiteLayout } from '@/Layouts/SiteLayout';
 import { buildWhatsappUrl } from '@/lib/format';
 import { SharedPageProps } from '@/types/storefront';
@@ -34,12 +35,12 @@ export default function Contact({
     cms: ContactCmsData;
     prefillSubject?: string;
 }) {
-    const { store } = usePage<SharedPageProps>().props;
+    const { auth, store } = usePage<SharedPageProps>().props;
 
     const form = useForm({
-        name: '',
-        phone: '',
-        email: '',
+        name: auth.user?.name || '',
+        phone: auth.user?.phone || auth.user?.default_address?.phone || '',
+        email: auth.user?.email || '',
         subject: prefillSubject,
         service_method: 'Datang ke Workshop' as 'Datang ke Workshop' | 'Pickup Kurir' | 'Home Service',
         message: '',
@@ -71,11 +72,7 @@ export default function Contact({
             streetAddress: store.address,
             addressCountry: 'ID',
         },
-        geo: {
-            '@type': 'GeoCoordinates',
-            latitude: store.latitude,
-            longitude: store.longitude,
-        },
+
         openingHours: store.opening_hours,
     };
 
@@ -265,8 +262,9 @@ export default function Contact({
                                 href={whatsappHref}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="rounded-full border border-[#1C832A] px-5 py-3 text-center text-xs font-bold text-[#1C832A] hover:bg-[#E2EEDB]"
+                                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#1C832A] px-5 py-3 text-center text-xs font-bold text-[#1C832A] hover:bg-[#E2EEDB]"
                             >
+                                <WhatsAppIcon className="h-4 w-4" />
                                 Lanjut via WhatsApp →
                             </a>
                         </div>
@@ -276,21 +274,29 @@ export default function Contact({
                         <div className="overflow-hidden rounded-2xl border border-[#E3E8EE] bg-white p-5">
                             <div className="flex items-center justify-between">
                                 <h2 className="text-base font-bold text-[#19222A]">Peta Lokasi Workshop</h2>
-                                <a
-                                    href={`https://www.google.com/maps/search/?api=1&query=${store.latitude},${store.longitude}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-xs font-semibold text-[#006DEA] hover:underline"
-                                >
-                                    Buka Google Maps ↗
-                                </a>
+                                {store.maps_embed_url && (
+                                    <a
+                                        href={store.maps_embed_url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-xs font-semibold text-[#006DEA] hover:underline"
+                                    >
+                                        Buka Google Maps ↗
+                                    </a>
+                                )}
                             </div>
-                            <iframe
-                                title={`Peta ${store.name}`}
-                                src={`https://maps.google.com/maps?q=${store.latitude},${store.longitude}&z=15&output=embed`}
-                                className="mt-3 h-72 w-full rounded-xl border-0"
-                                loading="lazy"
-                            />
+                            {store.maps_embed_url ? (
+                                <iframe
+                                    title={`Peta ${store.name}`}
+                                    src={store.maps_embed_url}
+                                    className="mt-3 h-72 w-full rounded-xl border-0"
+                                    loading="lazy"
+                                    allowFullScreen
+                                    referrerPolicy="no-referrer-when-downgrade"
+                                />
+                            ) : (
+                                <p className="mt-3 text-sm text-[#797F85]">Peta lokasi belum dikonfigurasi.</p>
+                            )}
                         </div>
 
                         <div className="rounded-2xl bg-[#E1F1FF] p-5">

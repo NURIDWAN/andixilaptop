@@ -63,6 +63,9 @@ class Post extends Model implements HasMedia
 
         static::updating(function (self $post): void {
             if ($post->isDirty('slug') && filled($post->getOriginal('slug'))) {
+                Redirect::query()->where('source_path', '/blog/'.$post->slug)->update(['is_active' => false]);
+                Redirect::query()->where('target_path', '/blog/'.$post->getOriginal('slug'))
+                    ->where('is_active', true)->update(['target_path' => '/blog/'.$post->slug]);
                 Redirect::query()->updateOrCreate(
                     ['source_path' => '/blog/'.$post->getOriginal('slug')],
                     [
@@ -75,7 +78,7 @@ class Post extends Model implements HasMedia
 
             if ($post->isDirty(['title', 'excerpt', 'content'])) {
                 $post->revisions()->create([
-                    'editor_id' => Auth::id(),
+                    'editor_id' => Auth::guard('api')->id() ?? Auth::id(),
                     'title' => (string) $post->getOriginal('title'),
                     'excerpt' => $post->getOriginal('excerpt'),
                     'content' => (string) $post->getOriginal('content'),
@@ -95,6 +98,7 @@ class Post extends Model implements HasMedia
     {
         $this->addMediaCollection('featured_image')->singleFile();
         $this->addMediaCollection('gallery');
+        $this->addMediaCollection('open_graph')->singleFile();
     }
 
     public function toSearchableArray(): array

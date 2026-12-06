@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\Posts\Schemas;
 
 use App\Enums\PostStatus;
-use App\Enums\UserRole;
+use App\Models\Post;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
@@ -63,7 +63,7 @@ class PostForm
                                 }
 
                                 if (in_array($value, [PostStatus::Published->value, PostStatus::Scheduled->value], true)) {
-                                    return ! $user->hasAnyRole([UserRole::Owner->value, UserRole::Admin->value]);
+                                    return ! $user->can('publish', Post::class);
                                 }
 
                                 return false;

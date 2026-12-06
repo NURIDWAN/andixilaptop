@@ -21,6 +21,7 @@ class SettingSeeder extends Seeder
             ['store', 'store_opening_hours', 'Senin–Minggu 09.30–19.30 WIB', 'string', 'Jam operasional toko'],
             ['store', 'store_latitude', '-6.3686', 'string', 'Koordinat lintang toko'],
             ['store', 'store_longitude', '106.8330', 'string', 'Koordinat bujur toko'],
+            ['store', 'store_maps_embed_url', '', 'string', 'URL embed Google Maps lokasi toko'],
             ['store', 'store_announcement', 'Garansi Unit Grade A+ & Resmi · Bisa Ambil di Workshop atau Kirim Seluruh Indonesia', 'string', 'Teks pengumuman utility bar toko'],
             ['store', 'store_footer_description', 'Service center spesialis laptop & MacBook serta toko online laptop baru resmi dan bekas Grade A+ bergaransi.', 'string', 'Deskripsi singkat toko di footer'],
             ['store', 'social_instagram', '', 'string', 'URL Instagram toko'],

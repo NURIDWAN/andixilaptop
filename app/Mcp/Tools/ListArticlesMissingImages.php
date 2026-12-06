@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Models\Post;
+use App\Services\Article\ArticleAccess;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Laravel\Mcp\Request;
@@ -23,7 +24,7 @@ class ListArticlesMissingImages extends Tool
                 'status' => ['nullable', 'in:draft,pending_review,scheduled,published,private'],
             ]);
 
-            $posts = Post::query()
+            $posts = app(ArticleAccess::class)->query(app(ArticleAccess::class)->remoteUser())
                 ->whereDoesntHave('media', fn ($query) => $query->where('collection_name', 'featured_image'))
                 ->when($validated['status'] ?? null, fn ($query, string $status) => $query->where('status', $status))
                 ->latest('updated_at')

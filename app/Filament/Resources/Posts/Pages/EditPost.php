@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Posts\Pages;
 
 use App\Filament\Resources\Posts\PostResource;
+use App\Services\Article\ArticleAccess;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
@@ -13,6 +14,13 @@ use Illuminate\Support\Facades\Storage;
 class EditPost extends EditRecord
 {
     protected static string $resource = PostResource::class;
+
+    protected ?bool $hasDatabaseTransactions = true;
+
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        return app(ArticleAccess::class)->validateSave(auth()->user(), $data, $this->record);
+    }
 
     protected function afterSave(): void
     {

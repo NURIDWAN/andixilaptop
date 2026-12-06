@@ -157,7 +157,7 @@ class SeoMetadataService
     {
         $siteUrl = rtrim((string) config('app.canonical_url', self::SITE_URL), '/');
         $url = $post->canonical_url ?: $siteUrl.'/blog/'.$post->slug;
-        $image = $post->getFirstMediaUrl('featured_image') ?: null;
+        $image = $post->getFirstMediaUrl('open_graph') ?: $post->getFirstMediaUrl('featured_image') ?: null;
         $description = $post->seo_description ?: $post->excerpt ?: 'Baca artikel dan panduan laptop dari Andixi Laptop.';
         $schema = [
             '@context' => 'https://schema.org',

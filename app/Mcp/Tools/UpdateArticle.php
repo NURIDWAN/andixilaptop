@@ -1,92 +1,56 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Mcp\Tools;
 
-use App\Models\Post;
 use App\Models\User;
+use App\Services\Article\ArticleEditor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
-use Illuminate\Support\Facades\Gate;
-use Laravel\Mcp\Request;
-use Laravel\Mcp\Response;
+use Illuminate\Support\Arr;
 use Laravel\Mcp\Server\Attributes\Description;
-use Laravel\Mcp\Server\Tool;
 
-#[Description('Updates an existing Andixi Laptop blog article. MCP can only save draft, pending review, or private status; publishing and scheduling remain in the admin panel.')]
-class UpdateArticle extends Tool
+#[Description('Updates supplied article fields. Use publish_article, schedule_article or change_article_status for publication changes.')]
+class UpdateArticle extends ArticleTool
 {
-    public function handle(Request $request): Response
+    protected function rules(): array
     {
-        try {
-            $validated = $request->validate([
-                'id' => ['nullable', 'integer', 'min:1', 'required_without:slug'],
-                'slug' => ['nullable', 'string', 'max:255', 'required_without:id'],
-                'title' => ['sometimes', 'string', 'max:255'],
-                'content' => ['sometimes', 'string'],
-                'excerpt' => ['nullable', 'string', 'max:1000'],
-                'new_slug' => ['nullable', 'string', 'max:255'],
-                'status' => ['nullable', 'in:draft,pending_review,private'],
-                'seo_title' => ['nullable', 'string', 'max:255'],
-                'seo_description' => ['nullable', 'string', 'max:500'],
-                'canonical_url' => ['nullable', 'url', 'max:2048'],
-                'noindex' => ['nullable', 'boolean'],
-                'allow_comments' => ['nullable', 'boolean'],
-                'category_ids' => ['nullable', 'array'],
-                'category_ids.*' => ['integer', 'distinct', 'exists:post_categories,id'],
-                'tag_ids' => ['nullable', 'array'],
-                'tag_ids.*' => ['integer', 'distinct', 'exists:post_tags,id'],
-            ]);
+        return [
+            'id' => ['nullable', 'integer', 'min:1', 'required_without:slug'],
+            'slug' => ['nullable', 'string', 'max:255', 'required_without:id'],
+            'title' => ['sometimes', 'required', 'string', 'max:255'],
+            'content' => ['sometimes', 'required', 'string'],
+            'excerpt' => ['nullable', 'string', 'max:1000'],
+            'new_slug' => ['nullable', 'string', 'max:255'],
+            'status' => ['sometimes', 'required', 'in:draft,pending_review,private'],
+            'seo_title' => ['nullable', 'string', 'max:255'],
+            'seo_description' => ['nullable', 'string', 'max:500'],
+            'canonical_url' => ['nullable', 'url:http,https', 'max:255'],
+            'noindex' => ['nullable', 'boolean'],
+            'allow_comments' => ['nullable', 'boolean'],
+            'category_ids' => ['nullable', 'array'],
+            'category_ids.*' => ['integer', 'distinct', 'exists:post_categories,id'],
+            'tag_ids' => ['nullable', 'array'],
+            'tag_ids.*' => ['integer', 'distinct', 'exists:post_tags,id'],
 
-            $query = Post::query();
-            $post = isset($validated['id'])
-                ? $query->whereKey($validated['id'])->first()
-                : $query->where('slug', $validated['slug'])->first();
+            'is_sticky' => ['sometimes', 'boolean'],
+            'product_ids' => ['sometimes', 'array'],
+            'product_ids.*' => ['integer', 'distinct', 'exists:products,id'],
+        ];
+    }
 
-            if (! $post) {
-                return Response::text('Article not found.');
-            }
+    protected function execute(User $user, array $data, ArticleEditor $editor): array
+    {
+        $post = $editor->update($user, $data, Arr::except($data, ['id', 'slug']));
 
-            $user = auth('api')->user() ?? auth()->user();
-            if (! $user instanceof User || Gate::forUser($user)->denies('update', $post)) {
-                return Response::text('You are not authorized to update this article.');
-            }
-
-            $updates = array_intersect_key($validated, array_flip([
-                'title', 'content', 'excerpt', 'seo_title', 'seo_description',
-                'canonical_url', 'noindex', 'allow_comments', 'status',
-            ]));
-
-            if (array_key_exists('new_slug', $validated) && filled($validated['new_slug'])) {
-                $updates['slug'] = $validated['new_slug'];
-            }
-
-            $post->update($updates);
-
-            if (array_key_exists('category_ids', $validated)) {
-                $post->categories()->sync($validated['category_ids']);
-            }
-            if (array_key_exists('tag_ids', $validated)) {
-                $post->tags()->sync($validated['tag_ids']);
-            }
-
-            return Response::text(json_encode([
-                'message' => 'Article updated.',
-                'id' => $post->id,
-                'title' => $post->title,
-                'slug' => $post->slug,
-                'status' => $post->status->value,
-            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        } catch (\Throwable) {
-            return Response::text('Unable to update article.');
-        }
+        return ['message' => 'Artikel berhasil disimpan.', ...$editor->summary($post)];
     }
 
     /** @return array<string, Type> */
     public function schema(JsonSchema $schema): array
     {
         return [
+            'is_sticky' => $schema->boolean()->description('Mark this article as featured.'),
+            'product_ids' => $schema->array()->items($schema->integer())->description('Replace related catalog product IDs.'),
             'id' => $schema->integer()->description('Article database ID.'),
             'slug' => $schema->string()->description('Current article slug.'),
             'title' => $schema->string()->description('Optional new title.'),
