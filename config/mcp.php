@@ -18,6 +18,9 @@ return [
     */
 
     'redirect_domains' => [
+        'http://localhost',
+        'http://127.0.0.1',
+        'http://[::1]',
         'https://claude.ai',
         'https://claude.com',
         'https://chatgpt.com',
